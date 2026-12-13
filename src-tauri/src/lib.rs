@@ -1,5 +1,23 @@
 use serde::Serialize;
-use std::process::Command;
+use std::collections::{HashMap, VecDeque};
+use std::path::{Path, PathBuf};
+use std::process::Stdio;
+use std::sync::Arc;
+use tauri::{AppHandle, Emitter, Manager, State};
+use tokio::io::{AsyncBufReadExt, BufReader};
+use tokio::process::{Child, ChildStderr, ChildStdout, Command};
+use tokio::sync::{oneshot, Mutex};
+
+#[cfg(windows)]
+const CREATE_NO_WINDOW: u32 = 0x0800_0000;
+#[cfg(windows)]
+const BELOW_NORMAL_PRIORITY: u32 = 0x0000_4000;
+
+type CancelMap = Arc<Mutex<HashMap<String, oneshot::Sender<()>>>>;
+
+/// Running jobs: job id -> cancel signal.
+#[derive(Default)]
+struct Jobs(CancelMap);
 
 #[derive(Serialize)]
 pub struct FfmpegInfo {
@@ -14,31 +32,81 @@ pub struct RunResult {
     pub output: String,
 }
 
+#[derive(Serialize, Clone)]
+struct Progress {
+    id: String,
+    percent: f64,
+    fps: f64,
+    speed: f64,
+    eta: f64,
+    size: u64,
+}
+
+#[derive(Serialize, Clone)]
+struct Done {
+    id: String,
+    success: bool,
+    cancelled: bool,
+    log: String,
+}
+
+/// Build a child-process command that never opens a console window
+/// and (optionally) runs at below-normal priority so the PC stays smooth.
+fn cmd(bin: &str, low_priority: bool) -> Command {
+    let mut c = Command::new(bin);
+    c.stdin(Stdio::null()).kill_on_drop(true);
+    #[cfg(windows)]
+    {
+        let mut flags = CREATE_NO_WINDOW;
+        if low_priority {
+            flags |= BELOW_NORMAL_PRIORITY;
+        }
+        c.creation_flags(flags);
+    }
+    #[cfg(not(windows))]
+    {
+        let _ = low_priority;
+    }
+    c
+}
+
 #[tauri::command]
-fn check_ffmpeg() -> FfmpegInfo {
-    let ver_out = Command::new("ffmpeg").arg("-version").output();
-    match ver_out {
+async fn check_ffmpeg() -> FfmpegInfo {
+    let ver = cmd("ffmpeg", false).arg("-version").output().await;
+    match ver {
         Ok(out) if out.status.success() => {
-            let text = String::from_utf8_lossy(&out.stdout);
-            let first_line = text.lines().next().unwrap_or("ffmpeg").to_string();
+            let text = String::from_utf8_lossy(&out.stdout).to_string();
+            let version = text.lines().next().unwrap_or("ffmpeg").to_string();
             let mut hw = Vec::new();
-            if let Ok(enc) = Command::new("ffmpeg").args(["-hide_banner", "-encoders"]).output() {
-                let enc_text = String::from_utf8_lossy(&enc.stdout);
-                if enc_text.contains("h264_nvenc") { hw.push("NVENC".into()); }
-                if enc_text.contains("h264_qsv") { hw.push("QSV".into()); }
-                if enc_text.contains("h264_amf") { hw.push("AMF".into()); }
+            let enc = cmd("ffmpeg", false)
+                .args(["-hide_banner", "-encoders"])
+                .output()
+                .await;
+            if let Ok(e) = enc {
+                let t = String::from_utf8_lossy(&e.stdout).to_string();
+                if t.contains("h264_nvenc") {
+                    hw.push("NVENC".to_string());
+                }
+                if t.contains("h264_qsv") {
+                    hw.push("QSV".to_string());
+                }
+                if t.contains("h264_amf") {
+                    hw.push("AMF".to_string());
+                }
             }
-            FfmpegInfo { installed: true, version: first_line, hw_accel: hw }
+            FfmpegInfo { installed: true, version, hw_accel: hw }
         }
         _ => FfmpegInfo { installed: false, version: "Not found".into(), hw_accel: vec![] },
     }
 }
 
 #[tauri::command]
-fn probe_file(path: String) -> Result<String, String> {
-    let out = Command::new("ffprobe")
-        .args(["-v", "quiet", "-print_format", "json", "-show_format", "-show_streams", &path])
+async fn probe_file(path: String) -> Result<String, String> {
+    let out = cmd("ffprobe", false)
+        .args(["-v", "quiet", "-print_format", "json", "-show_format", "-show_streams"])
+        .arg(&path)
         .output()
+        .await
         .map_err(|e| format!("Failed to run ffprobe: {e}"))?;
     if !out.status.success() {
         return Err(String::from_utf8_lossy(&out.stderr).to_string());
@@ -46,30 +114,252 @@ fn probe_file(path: String) -> Result<String, String> {
     Ok(String::from_utf8_lossy(&out.stdout).to_string())
 }
 
+/// Starts ffmpeg in the background and returns immediately.
+/// Progress arrives as "job-progress" events, the end as a "job-done" event.
 #[tauri::command]
-fn run_ffmpeg(args: Vec<String>) -> RunResult {
-    let mut cmd = Command::new("ffmpeg");
-    cmd.arg("-y");
-    cmd.args(&args);
-    match cmd.output() {
-        Ok(out) => {
-            let combined = format!(
-                "{}\n{}",
-                String::from_utf8_lossy(&out.stdout),
-                String::from_utf8_lossy(&out.stderr)
-            );
-            RunResult { success: out.status.success(), output: combined }
+async fn run_ffmpeg(
+    app: AppHandle,
+    jobs: State<'_, Jobs>,
+    id: String,
+    args: Vec<String>,
+    duration: f64,
+    low_priority: bool,
+    out: String,
+) -> Result<(), String> {
+    let mut c = cmd("ffmpeg", low_priority);
+    c.args(["-y", "-hide_banner", "-nostdin", "-progress", "pipe:1", "-nostats"])
+        .args(&args)
+        .stdout(Stdio::piped())
+        .stderr(Stdio::piped());
+    let mut child = c.spawn().map_err(|e| format!("Failed to start ffmpeg: {e}"))?;
+    let stdout = child.stdout.take().ok_or("could not read ffmpeg output")?;
+    let stderr = child.stderr.take().ok_or("could not read ffmpeg errors")?;
+    let (tx, rx) = oneshot::channel::<()>();
+    jobs.inner().0.lock().await.insert(id.clone(), tx);
+    let map = jobs.inner().0.clone();
+    tauri::async_runtime::spawn(async move {
+        worker(app, map, id, child, stdout, stderr, rx, duration, out).await;
+    });
+    Ok(())
+}
+
+#[allow(clippy::too_many_arguments)]
+async fn worker(
+    app: AppHandle,
+    map: CancelMap,
+    id: String,
+    mut child: Child,
+    stdout: ChildStdout,
+    stderr: ChildStderr,
+    mut cancel: oneshot::Receiver<()>,
+    duration: f64,
+    out: String,
+) {
+    // keep the last lines of stderr for error messages
+    let tail: Arc<std::sync::Mutex<VecDeque<String>>> = Arc::new(std::sync::Mutex::new(VecDeque::new()));
+    let tail2 = tail.clone();
+    let err_task = tauri::async_runtime::spawn(async move {
+        let mut lines = BufReader::new(stderr).lines();
+        while let Ok(Some(line)) = lines.next_line().await {
+            let mut q = tail2.lock().unwrap();
+            if q.len() >= 40 {
+                q.pop_front();
+            }
+            q.push_back(line);
         }
-        Err(e) => RunResult { success: false, output: format!("Failed to start ffmpeg: {e}") },
+    });
+
+    let mut lines = BufReader::new(stdout).lines();
+    let (mut fps, mut speed, mut size, mut secs) = (0f64, 0f64, 0u64, 0f64);
+    let mut cancelled = false;
+
+    loop {
+        tokio::select! {
+            _ = &mut cancel => {
+                cancelled = true;
+                let _ = child.kill().await;
+                break;
+            }
+            r = lines.next_line() => match r {
+                Ok(Some(line)) => {
+                    if let Some((k, v)) = line.split_once('=') {
+                        let v = v.trim();
+                        match k {
+                            "out_time_us" | "out_time_ms" => {
+                                if let Ok(n) = v.parse::<f64>() {
+                                    secs = n / 1_000_000.0;
+                                }
+                            }
+                            "fps" => fps = v.parse().unwrap_or(fps),
+                            "speed" => speed = v.trim_end_matches('x').trim().parse().unwrap_or(speed),
+                            "total_size" => size = v.parse().unwrap_or(size),
+                            "progress" => {
+                                let pct = if v == "end" {
+                                    100.0
+                                } else if duration > 0.0 {
+                                    (secs / duration * 100.0).clamp(0.0, 99.9)
+                                } else {
+                                    0.0
+                                };
+                                let eta = if speed > 0.0 && duration > secs { (duration - secs) / speed } else { 0.0 };
+                                let _ = app.emit(
+                                    "job-progress",
+                                    Progress { id: id.clone(), percent: pct, fps, speed, eta, size },
+                                );
+                            }
+                            _ => {}
+                        }
+                    }
+                }
+                _ => break,
+            }
+        }
     }
+
+    let status = child.wait().await;
+    let _ = tokio::time::timeout(std::time::Duration::from_secs(2), err_task).await;
+    map.lock().await.remove(&id);
+    let ok = !cancelled && matches!(&status, Ok(s) if s.success());
+    if !ok {
+        let _ = std::fs::remove_file(&out); // remove partial output
+    }
+    let log = tail.lock().unwrap().iter().cloned().collect::<Vec<_>>().join("\n");
+    let _ = app.emit("job-done", Done { id, success: ok, cancelled, log });
 }
 
 #[tauri::command]
-fn update_ffmpeg() -> RunResult {
-    let out = Command::new("winget")
+async fn cancel_job(jobs: State<'_, Jobs>, id: String) -> Result<(), String> {
+    if let Some(tx) = jobs.inner().0.lock().await.remove(&id) {
+        let _ = tx.send(());
+    }
+    Ok(())
+}
+
+/// Picks a free output path (and reserves it) in the output folder.
+#[tauri::command]
+fn make_output(app: AppHandle, dir: String, stem: String, ext: String, overwrite: bool) -> Result<String, String> {
+    let base: PathBuf = if dir.trim().is_empty() {
+        app.path().video_dir().map_err(|e| e.to_string())?.join("ZR-Output")
+    } else {
+        PathBuf::from(dir)
+    };
+    std::fs::create_dir_all(&base).map_err(|e| format!("Cannot create output folder: {e}"))?;
+    let clean: String = stem
+        .chars()
+        .map(|c| if "<>:\"/\\|?*".contains(c) { '_' } else { c })
+        .collect();
+    let mut p = base.join(format!("{clean}.{ext}"));
+    if !overwrite {
+        let mut n = 1;
+        while p.exists() {
+            p = base.join(format!("{clean}_{n}.{ext}"));
+            n += 1;
+        }
+        let _ = std::fs::File::create(&p); // reserve the name
+    }
+    Ok(p.to_string_lossy().to_string())
+}
+
+#[tauri::command]
+fn list_media(dir: String, recursive: bool) -> Result<Vec<String>, String> {
+    const EXT: &[&str] = &[
+        "mp4", "mkv", "mov", "webm", "avi", "m4v", "ts", "mp3", "wav", "flac", "aac", "m4a", "ogg", "opus",
+    ];
+    let mut found = Vec::new();
+    let mut stack = vec![PathBuf::from(dir)];
+    while let Some(d) = stack.pop() {
+        for entry in std::fs::read_dir(&d).map_err(|e| e.to_string())?.flatten() {
+            let p = entry.path();
+            if p.is_dir() {
+                if recursive {
+                    stack.push(p);
+                }
+            } else if p
+                .extension()
+                .and_then(|x| x.to_str())
+                .map(|x| EXT.contains(&x.to_lowercase().as_str()))
+                .unwrap_or(false)
+            {
+                found.push(p.to_string_lossy().to_string());
+            }
+        }
+    }
+    found.sort();
+    Ok(found)
+}
+
+#[tauri::command]
+fn write_concat_list(files: Vec<String>) -> Result<String, String> {
+    let mut s = String::new();
+    for f in files {
+        s.push_str(&format!("file '{}'\n", f.replace('\\', "/").replace('\'', "'\\''")));
+    }
+    let ms = std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .map(|d| d.as_millis())
+        .unwrap_or(0);
+    let p = std::env::temp_dir().join(format!("zr_concat_{ms}.txt"));
+    std::fs::write(&p, s).map_err(|e| e.to_string())?;
+    Ok(p.to_string_lossy().to_string())
+}
+
+#[tauri::command]
+fn open_folder(path: String) -> Result<(), String> {
+    let p = Path::new(&path);
+    let dir = if p.is_dir() {
+        p.to_path_buf()
+    } else {
+        p.parent().map(|x| x.to_path_buf()).unwrap_or_default()
+    };
+    #[cfg(windows)]
+    let prog = "explorer";
+    #[cfg(target_os = "macos")]
+    let prog = "open";
+    #[cfg(all(unix, not(target_os = "macos")))]
+    let prog = "xdg-open";
+    std::process::Command::new(prog)
+        .arg(dir)
+        .spawn()
+        .map(|_| ())
+        .map_err(|e| e.to_string())
+}
+
+/// Makes a small H.264 copy so the built-in player can play any format.
+#[tauri::command]
+async fn make_proxy(path: String) -> Result<String, String> {
+    use std::hash::{Hash, Hasher};
+    let mut h = std::collections::hash_map::DefaultHasher::new();
+    path.hash(&mut h);
+    let out = std::env::temp_dir().join(format!("zr_proxy_{:x}.mp4", h.finish()));
+    if out.exists() {
+        return Ok(out.to_string_lossy().to_string());
+    }
+    let res = cmd("ffmpeg", true)
+        .args(["-y", "-hide_banner", "-nostdin", "-i"])
+        .arg(&path)
+        .args([
+            "-vf", "scale=-2:480", "-c:v", "libx264", "-preset", "ultrafast", "-crf", "30",
+            "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "96k", "-movflags", "+faststart",
+        ])
+        .arg(&out)
+        .output()
+        .await
+        .map_err(|e| e.to_string())?;
+    if !res.status.success() {
+        let _ = std::fs::remove_file(&out);
+        let err = String::from_utf8_lossy(&res.stderr).to_string();
+        return Err(err.lines().last().unwrap_or("ffmpeg failed").to_string());
+    }
+    Ok(out.to_string_lossy().to_string())
+}
+
+#[tauri::command]
+async fn update_ffmpeg() -> RunResult {
+    let res = cmd("winget", false)
         .args(["upgrade", "Gyan.FFmpeg", "--accept-source-agreements", "--accept-package-agreements"])
-        .output();
-    match out {
+        .output()
+        .await;
+    match res {
         Ok(o) => RunResult {
             success: o.status.success(),
             output: format!("{}\n{}", String::from_utf8_lossy(&o.stdout), String::from_utf8_lossy(&o.stderr)),
@@ -82,10 +372,17 @@ fn update_ffmpeg() -> RunResult {
 pub fn run() {
     tauri::Builder::default()
         .plugin(tauri_plugin_dialog::init())
+        .manage(Jobs::default())
         .invoke_handler(tauri::generate_handler![
             check_ffmpeg,
             probe_file,
             run_ffmpeg,
+            cancel_job,
+            make_output,
+            list_media,
+            write_concat_list,
+            open_folder,
+            make_proxy,
             update_ffmpeg
         ])
         .run(tauri::generate_context!())

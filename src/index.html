@@ -1,325 +1,331 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="dark">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <title>ZR Cutter</title>
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <style>
-:root{
-  --bg:#0e1013;--panel:#161a1f;--panel2:#1c2128;--line:#262d36;--text:#e6e9ee;--mut:#8b95a3;--acc:#ff4d3d;--acc2:#3ddc97;--code:#0a0c0f;
-}
-:root[data-theme="light"]{
-  --bg:#f3f4f6;--panel:#ffffff;--panel2:#f0f2f5;--line:#dde1e7;--text:#15181d;--mut:#667085;--code:#10141a
-}
-*{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--text);font:14px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif;transition:background .15s,color .15s}
-.mono{font-family:ui-monospace,"JetBrains Mono",Consolas,monospace}
-.app{min-height:100vh;background:var(--panel);display:grid;grid-template-columns:190px 1fr;grid-template-rows:auto 1fr auto}
-.top{grid-column:1/3;display:flex;align-items:center;gap:10px;padding:8px 14px;border-bottom:1px solid var(--line);background:var(--panel2);flex-wrap:wrap}
-.logo{font-weight:800;letter-spacing:.5px}.logo b{color:var(--acc)}
-.tag{font-size:11px;color:var(--mut);margin-left:auto}
-.dot{width:8px;height:8px;border-radius:50%;background:var(--acc2);display:inline-block;margin-right:5px}
-.top-btn{all:unset;cursor:pointer;font-size:12px;padding:4px 10px;border-radius:6px;background:var(--panel);border:1px solid var(--line);color:var(--text);display:inline-flex;align-items:center;gap:5px}
-.top-btn:hover{border-color:var(--acc)}
-nav{border-right:1px solid var(--line);padding:10px;display:flex;flex-direction:column;gap:2px;background:var(--panel)}
-nav button{all:unset;cursor:pointer;padding:8px 10px;border-radius:8px;color:var(--mut);display:flex;justify-content:space-between}
-nav button:hover{background:var(--panel2);color:var(--text)}
-nav button.on{background:var(--panel2);color:var(--text);box-shadow:inset 3px 0 var(--acc)}
-nav small{opacity:.6}
-main{padding:16px;display:flex;flex-direction:column;gap:14px;min-width:0}
-.drop{border:1.5px dashed var(--line);border-radius:10px;padding:14px;display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap}
-.drop .n{font-weight:600}.drop .m{color:var(--mut);font-size:12px}
-.btn{all:unset;cursor:pointer;background:var(--acc);color:#fff;padding:8px 16px;border-radius:8px;font-weight:600;font-size:13px}
-.btn:disabled{opacity:.5;cursor:not-allowed}
-.btn.g{background:var(--panel2);color:var(--text);border:1px solid var(--line)}
-.tl{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:12px}
-.track{position:relative;height:44px;border-radius:6px;background:repeating-linear-gradient(90deg,#2a323c 0 2px,#20262e 2px 14px)}
-:root[data-theme="light"] .track{background:repeating-linear-gradient(90deg,#cbd5e1 0 2px,#e2e8f0 2px 14px)}
-.sel{position:absolute;top:-3px;bottom:-3px;border:2px solid var(--acc);background:#ff4d3d22;border-radius:6px}
-.row{display:flex;gap:10px;flex-wrap:wrap;margin-top:10px;align-items:end}
-label{font-size:11px;color:var(--mut);display:flex;flex-direction:column;gap:3px}
-input,select{background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:6px;padding:6px 8px;font:inherit;width:130px}
-input[type=range]{padding:0;width:100%}
-.sl{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
-.opts{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;color:var(--mut)}
-.opts label{flex-direction:row;align-items:center;gap:6px;font-size:12.5px;cursor:pointer}
-.opts input{width:auto}
-.cmd{background:var(--code);border-radius:10px;padding:10px 12px;color:#d6f5e4;font-size:12.5px;word-break:break-all;display:flex;gap:10px;align-items:start}
-.cmd code{flex:1}.cmd i{color:var(--acc);font-style:normal}.cmd em{color:#7cb7ff;font-style:normal}
-.q{display:flex;flex-direction:column;gap:6px}
-.job{display:grid;grid-template-columns:1fr 90px 70px;gap:10px;align-items:center;font-size:12px}
-.bar{height:6px;background:var(--panel2);border-radius:4px;overflow:hidden}.bar b{display:block;height:100%;background:var(--acc2);transition:width .2s}
-.log{background:var(--code);color:#9aa;border-radius:8px;padding:8px 10px;font-size:11px;max-height:110px;overflow-y:auto;white-space:pre-wrap;display:none}
-footer{grid-column:1/3;border-top:1px solid var(--line);padding:6px 14px;font-size:11px;color:var(--mut);display:flex;gap:16px;flex-wrap:wrap;background:var(--panel2)}
-h4{margin:0 0 6px;font-size:11px;letter-spacing:1px;text-transform:uppercase;color:var(--mut)}
 
-.modal-bg{position:fixed;inset:0;background:rgba(0,0,0,.6);display:none;place-items:center;z-index:50}
-.modal-bg.open{display:grid}
-.modal{width:420px;max-width:92vw;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px;display:flex;flex-direction:column;gap:12px}
-.modal-head{display:flex;justify-content:space-between;align-items:center;font-weight:700}
-.upd-item{background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:10px 12px;display:flex;justify-content:space-between;align-items:center;gap:10px}
-.upd-item .t{font-weight:600;font-size:13px}.upd-item .s{font-size:11px;color:var(--mut)}
+:root{--bg:#0e1013;--p:#161a1f;--p2:#1c2128;--ln:#262d36;--tx:#e6e9ee;--mu:#8b95a3;--ac:#ff4d3d;--gr:#3ddc97;--cd:#0a0c0f;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:light){:root:not([data-theme="dark"]){--bg:#f3f4f6;--p:#fff;--p2:#f0f2f5;--ln:#dde1e7;--tx:#15181d;--mu:#667085}}
+:root[data-theme="light"]{--bg:#f3f4f6;--p:#fff;--p2:#f0f2f5;--ln:#dde1e7;--tx:#15181d;--mu:#667085}
+*{box-sizing:border-box}[hidden]{display:none!important}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--tx);font:13px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif}
+.mono,code,.tc{font-family:ui-monospace,Consolas,monospace}
+.app{max-width:1180px;margin:12px auto;border:1px solid var(--ln);border-radius:12px;overflow:hidden;background:var(--p);display:grid;grid-template-columns:176px 1fr 290px;grid-template-rows:auto 1fr auto}
+.top{grid-column:1/4;display:flex;align-items:center;gap:10px;padding:8px 14px;background:var(--p2);border-bottom:1px solid var(--ln)}
+.logo{display:flex;align-items:center;gap:8px;font-weight:800;letter-spacing:.5px}.logo b{color:var(--ac)}
+.pill{font-size:11px;color:var(--mu);margin-left:auto}.pill i{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--gr);margin-right:5px}
+.b{all:unset;cursor:pointer;padding:6px 12px;border-radius:7px;background:var(--p);border:1px solid var(--ln);font-weight:600}
+.b:hover{border-color:var(--ac)}.b.r{background:var(--ac);border-color:var(--ac);color:#fff}.b.s{padding:3px 8px;font-size:12px}
+nav{border-right:1px solid var(--ln);padding:8px;display:flex;flex-direction:column;gap:1px}
+nav button{all:unset;cursor:pointer;padding:7px 9px;border-radius:7px;color:var(--mu);display:flex;justify-content:space-between}
+nav button:hover,nav button.on{background:var(--p2);color:var(--tx)}nav button.on{box-shadow:inset 3px 0 var(--ac)}nav small{opacity:.55}
+main{padding:14px;display:flex;flex-direction:column;gap:12px;min-width:0}
+aside{border-left:1px solid var(--ln);padding:14px;display:flex;flex-direction:column;gap:10px;background:var(--p)}
+h4{margin:0 0 6px;font-size:11px;letter-spacing:1px;text-transform:uppercase;color:var(--mu)}
+.card{background:var(--p2);border:1px solid var(--ln);border-radius:10px;padding:12px}
+.file{display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap;border:1.5px dashed var(--ln);border-radius:10px;padding:10px 12px}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:4px}.chips span{background:var(--p2);border:1px solid var(--ln);border-radius:5px;padding:1px 7px;font-size:11px;color:var(--mu)}
+label,.gc{display:flex;flex-direction:column;gap:3px;font-size:11px;color:var(--mu)}
+.l{font-size:11px;color:var(--mu)}
+input,select{background:var(--p);color:var(--tx);border:1px solid var(--ln);border-radius:6px;padding:6px 8px;font:inherit;min-width:0;width:100%}
+input[type=checkbox]{width:auto}input[type=range]{padding:0}
+.gr{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-top:10px;align-items:end}
+.ck{flex-direction:row;align-items:center;gap:6px;font-size:12px;color:var(--tx)}
+.seg{display:flex;border:1px solid var(--ln);border-radius:7px;overflow:hidden;background:var(--p)}
+.seg button{all:unset;cursor:pointer;flex:1;text-align:center;padding:6px 8px;font-size:12px;color:var(--mu);white-space:nowrap}
+.seg button.on{background:var(--ac);color:#fff}
+.rng{position:relative;height:56px;border-radius:8px;overflow:hidden;background:repeating-linear-gradient(90deg,#2b333d 0 46px,#232a33 46px 92px);margin-top:6px;touch-action:none;user-select:none}
+.dim{position:absolute;top:0;bottom:0;background:#000a}.selb{position:absolute;top:0;bottom:0;border-top:3px solid var(--ac);border-bottom:3px solid var(--ac)}
+.h{position:absolute;top:0;bottom:0;width:14px;background:var(--ac);cursor:ew-resize;display:grid;place-items:center;color:#fff;font-size:9px}
+.h.a{border-radius:7px 0 0 7px;margin-left:-14px}.h.b{border-radius:0 7px 7px 0}.ph{position:absolute;top:0;bottom:0;width:2px;background:#fff;left:38%}
+.rul{display:flex;justify-content:space-between;font-size:10px;color:var(--mu);margin-top:3px}
+.tcs{display:grid;grid-template-columns:1fr auto 1fr auto;gap:8px;align-items:end;margin-top:8px}
+.tcs .mid{font-size:12px;color:var(--ac);text-align:center;padding-bottom:7px}
+.nud{display:flex;gap:3px;margin-top:3px}.nud button{all:unset;cursor:pointer;flex:1;text-align:center;font-size:10px;border:1px solid var(--ln);border-radius:4px;padding:2px;color:var(--mu)}
+details{margin-top:12px;border-top:1px solid var(--ln);padding-top:8px}summary{cursor:pointer;font-weight:600;font-size:12px}
+.est{margin-top:10px;padding:8px 10px;border-radius:8px;background:var(--p);border:1px solid var(--ln);font-size:12px}.est b{color:var(--gr)}
+.cmd{background:var(--cd);border-radius:10px;padding:10px 12px;color:#d6f5e4;font-size:12px;word-break:break-all;display:flex;gap:10px;align-items:start}.cmd code{flex:1}.cmd i{color:var(--ac);font-style:normal}.cmd em{color:#7cb7ff;font-style:normal}
+.job{border:1px solid var(--ln);border-radius:8px;padding:8px;background:var(--p2);font-size:12px}.job .t{display:flex;justify-content:space-between}
+.bar{height:5px;background:var(--p);border-radius:3px;overflow:hidden;margin:5px 0}.bar b{display:block;height:100%;background:var(--gr)}.job small{color:var(--mu)}
+footer{grid-column:1/4;border-top:1px solid var(--ln);padding:6px 14px;font-size:11px;color:var(--mu);display:flex;gap:16px;flex-wrap:wrap;background:var(--p2)}
+.ov{position:fixed;inset:0;background:#000a;display:grid;place-items:center;padding:16px;z-index:9}
+.dlg{background:var(--p);border:1px solid var(--ln);border-radius:12px;width:min(640px,100%);max-height:88vh;display:grid;grid-template-columns:140px 1fr;overflow:hidden}
+.dlg .tabs{background:var(--p2);padding:10px;display:flex;flex-direction:column;gap:2px;border-right:1px solid var(--ln)}
+.dlg .tabs button{all:unset;cursor:pointer;padding:7px 9px;border-radius:7px;color:var(--mu)}.dlg .tabs button.on{background:var(--p);color:var(--tx)}
+.dlg .bd{padding:16px;overflow:auto;display:flex;flex-direction:column;gap:12px}
+.rw{display:grid;grid-template-columns:1fr 190px;gap:10px;align-items:center}.rw small{display:block;color:var(--mu);font-size:11px}
+@media(max-width:900px){.app{grid-template-columns:1fr;margin:0;border-radius:0}.top,footer{grid-column:1}nav{flex-direction:row;overflow-x:auto;border:0;border-bottom:1px solid var(--ln)}nav button{white-space:nowrap}nav small{display:none}aside{border:0;border-top:1px solid var(--ln)}.dlg{grid-template-columns:1fr}.dlg .tabs{flex-direction:row;overflow-x:auto}}
 
-@media(max-width:700px){
-  .app{grid-template-columns:1fr}
-  .top,footer{grid-column:1}
-  nav{flex-direction:row;overflow-x:auto;border-right:0;border-bottom:1px solid var(--line)}
-  nav button{white-space:nowrap}nav small{display:none}
-}
+#vid{width:100%;max-height:300px;background:#000;border-radius:8px;display:block}
+.pbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:8px}.pbar select{width:auto}
+.job .row{display:flex;gap:6px;margin-top:5px;flex-wrap:wrap}.job.error{border-color:var(--ac)}
+.mrow{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.empty{color:var(--mu);font-size:12px}
 </style>
 </head>
 <body>
 <div class="app">
-  <div class="top">
-    <span class="logo">ZR <b>CUTTER</b></span>
-    <span class="tag mono" id="ffStatus"><span class="dot"></span>Checking ffmpeg...</span>
-    <button class="top-btn" id="themeBtn" onclick="toggleTheme()">🌙 Night</button>
-    <button class="top-btn" onclick="openUpd()">🔄 Updates</button>
+ <div class="top">
+  <span class="logo"><svg width="24" height="24" viewBox="0 0 96 96"><rect width="96" height="96" rx="22" fill="#14181d"/><path d="M28 28h40M28 68h40" stroke="#e6e9ee" stroke-width="8" stroke-linecap="round" fill="none"/><path d="M66 28 30 68" stroke="#ff4d3d" stroke-width="8" stroke-linecap="round" fill="none"/></svg>ZR <b>CUTTER</b></span>
+  <span class="pill mono"><i></i><span id="ff">checking ffmpeg…</span></span>
+  <button class="b s" id="thm">Theme</button><button class="b s" id="setb">⚙ Settings</button>
+ </div>
+ <nav id="nav"></nav>
+ <main>
+  <div class="file"><div><b class="mono" id="fn">No file selected</b><div class="chips" id="fc"><span>Open or drop a video / audio file</span></div></div><button class="b" id="open">Open file</button></div>
+  <div class="card" id="pl" hidden>
+   <video id="vid" controls preload="metadata"></video>
+   <div class="pbar">
+    <button class="b s" id="si">Set In (I)</button><button class="b s" id="so">Set Out (O)</button><button class="b s" id="ps">▶ Play selection</button>
+    <label class="ck"><input type="checkbox" id="lp"> Loop</label>
+    <select id="rate"><option>0.5x</option><option selected>1x</option><option>1.5x</option><option>2x</option></select>
+    <span class="l" id="pm">Space play/pause · , . step frame</span>
+   </div>
   </div>
-
-  <nav id="nav"></nav>
-
-  <main>
-    <div class="drop">
-      <div>
-        <div class="n mono" id="fileName">No file selected</div>
-        <div class="m mono" id="fileMeta">Click "Open file" to load a video or audio file</div>
-      </div>
-      <div style="display:flex;gap:8px"><button class="btn g" onclick="pickFile()">Open file</button></div>
-    </div>
-
-    <div class="tl" id="tool">
-      <h4 id="title">Cut / Trim</h4>
-      <div class="track"><div class="sel" id="sel"></div></div>
-      <div class="sl">
-        <label>Start <input type="range" id="a" min="0" max="100" value="0"></label>
-        <label>End <input type="range" id="b" min="0" max="100" value="100"></label>
-      </div>
-      <div class="row">
-        <label>In <input class="mono" id="ti" value="00:00:00.000"></label>
-        <label>Out <input class="mono" id="to" value="00:01:00.000"></label>
-        <label>Mode <select id="mode"><option value="copy">Lossless (stream copy)</option><option value="enc">Re-encode</option></select></label>
-        <label>Format <select id="fmtSel"><option>mp4</option><option>mkv</option><option>mov</option><option>webm</option><option>mp3</option><option>gif</option></select></label>
-      </div>
-      <div class="opts" style="margin-top:10px">
-        <label><input type="checkbox" id="chkNoAudio"> Remove audio</label>
-        <label><input type="checkbox" id="chkHw"> Hardware accel</label>
-      </div>
-    </div>
-
-    <div>
-      <h4>Live ffmpeg command</h4>
-      <div class="cmd mono"><code id="cmd"></code><button class="btn g" style="padding:4px 10px" onclick="copyCmd()">Copy</button></div>
-    </div>
-
-    <div style="display:flex;gap:8px">
-      <button class="btn" id="runBtn" onclick="runJob()">Run job</button>
-      <button class="btn g" onclick="toggleLog()">Toggle log</button>
-    </div>
-
-    <div class="log mono" id="logBox"></div>
-
-    <div class="q" id="queueBox">
-      <h4>Recent Jobs</h4>
-    </div>
-  </main>
-
-  <footer class="mono">
-    <span id="footStatus">Ready</span>
-    <span>ZR Cutter v1.0.0</span>
-  </footer>
+  <div class="card"><h4 id="title"></h4><div id="panel"></div></div>
+  <div><h4>Live ffmpeg command</h4><div class="cmd mono"><code id="cmd"></code><button class="b s" id="cp">Copy</button></div></div>
+  <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="b r" id="run">Run job</button><button class="b" id="addq">Add to queue</button><button class="b" id="lg">Toggle log</button></div>
+  <pre class="cmd mono" id="log" hidden style="margin:0;white-space:pre-wrap"></pre>
+ </main>
+ <aside>
+  <div class="mrow"><h4 style="margin:0">Queue</h4><span><button class="b s" id="startq">Start held</button> <button class="b s" id="clr">Clear done</button></span></div>
+  <div id="q"><div class="empty">No jobs yet. Jobs run in the background, so the app never freezes.</div></div>
+ </aside>
+ <footer class="mono"><span id="stat">Ready</span><span id="outp"></span><span>ZR Cutter v1.1.0</span></footer>
 </div>
-
-<!-- Software & FFmpeg Update Modal -->
-<div class="modal-bg" id="updModal">
-  <div class="modal">
-    <div class="modal-head">
-      <span>🔄 Updates</span>
-      <button class="top-btn" onclick="closeUpd()">✕</button>
-    </div>
-    <div class="upd-item">
-      <div><div class="t">ZR Cutter Software</div><div class="s mono">v1.0.0 · GitHub Releases</div></div>
-      <button class="btn" style="padding:6px 12px;font-size:12px" onclick="checkAppUpdate(this)">Check Update</button>
-    </div>
-    <div class="upd-item">
-      <div><div class="t">FFmpeg Engine</div><div class="s mono" id="ffUpdVer">Checking...</div></div>
-      <button class="btn" style="padding:6px 12px;font-size:12px" onclick="runFfmpegUpdate(this)">Update FFmpeg</button>
-    </div>
-  </div>
-</div>
-
+<div class="ov" id="ov" hidden><div class="dlg"><div class="tabs" id="tabs"></div><div class="bd"><div id="sbd" style="display:flex;flex-direction:column;gap:12px"></div><div style="display:flex;gap:8px;justify-content:flex-end"><button class="b" id="cl">Close</button><button class="b r" id="cl2">Save</button></div></div></div></div>
 <script>
-const invoke = window.__TAURI__?.core?.invoke;
-const openDialog = window.__TAURI__?.dialog?.open;
-
-const tools=[["Cut / Trim","C"],["Merge","M"],["Convert","V"],["Compress","K"],["Extract Audio","A"],["Crop / Resize","R"],["Speed","S"],["GIF Maker","G"],["Subtitles","T"]];
-const nav=document.getElementById("nav");
-let cur="Cut / Trim";
-let currentFile="";
-let totalDuration=60;
-
-function fmt(p){
-  const s=Math.round(totalDuration*p/100*1000)/1000;
-  const h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=(s%60).toFixed(3);
-  return String(h).padStart(2,"0")+":"+String(m).padStart(2,"0")+":"+x.padStart(6,"0");
-}
-
-function buildArgs(){
-  const input = currentFile || "input.mp4";
-  const ext = fmtSel.value;
-  const out = input.replace(/\.[^/.]+$/, "") + "_zr." + ext;
-  const i = ti.value, o = to.value;
-  const noAud = chkNoAudio.checked;
-  const hw = chkHw.checked;
-
-  if(cur==="Cut / Trim"){
-    const args = ["-ss", i, "-to", o, "-i", input];
-    if(mode.value==="copy"){ args.push("-c", "copy"); }
-    else { args.push("-c:v", hw ? "h264_nvenc" : "libx264", "-crf", "20", "-c:a", "aac"); }
-    if(noAud) args.push("-an");
-    args.push(out);
-    return args;
-  }
-  if(cur==="Convert"){
-    return ["-i", input, "-c:v", hw ? "h264_nvenc" : "libx264", "-crf", "20", "-c:a", "aac", out];
-  }
-  if(cur==="Compress"){
-    return ["-i", input, "-c:v", "libx265", "-crf", "28", "-preset", "fast", "-c:a", "copy", out];
-  }
-  if(cur==="Extract Audio"){
-    const aOut = input.replace(/\.[^/.]+$/, "") + "_audio.mp3";
-    return ["-i", input, "-vn", "-c:a", "libmp3lame", "-q:a", "2", aOut];
-  }
-  if(cur==="Crop / Resize"){
-    return ["-i", input, "-vf", "scale=1280:-2", "-c:a", "copy", out];
-  }
-  if(cur==="Speed"){
-    return ["-i", input, "-filter_complex", "[0:v]setpts=0.5*PTS[v];[0:a]atempo=2[a]", "-map", "[v]", "-map", "[a]", out];
-  }
-  if(cur==="GIF Maker"){
-    const gOut = input.replace(/\.[^/.]+$/, "") + ".gif";
-    return ["-ss", i, "-to", o, "-i", input, "-vf", "fps=15,scale=480:-1:flags=lanczos", gOut];
-  }
-  return ["-i", input, out];
-}
-
-function paint(){
-  let lo=Math.min(+a.value,+b.value),hi=Math.max(+a.value,+b.value);
-  sel.style.left=lo+"%";sel.style.width=(hi-lo)+"%";
-  ti.value=fmt(lo);to.value=fmt(hi);
-  const args = buildArgs();
-  const cmdStr = "ffmpeg " + args.map(x=>x.includes(" ")?`"${x}"`:x).join(" ");
-  cmd.innerHTML = cmdStr.replace(/(ffmpeg)/,"<i>$1</i>").replace(/(\s-[a-z_:]+)/g,"<em>$1</em>");
-  title.textContent=cur;
-  document.querySelectorAll("nav button").forEach(x=>x.classList.toggle("on",x.dataset.n===cur));
-}
-
-tools.forEach(([n,k])=>{
-  const b=document.createElement("button");
-  b.dataset.n=n;
-  b.innerHTML=n+"<small class='mono'>"+k+"</small>";
-  b.onclick=()=>{cur=n;paint()};
-  nav.appendChild(b);
-});
-["a","b","mode","fmtSel","chkNoAudio","chkHw"].forEach(id=>document.getElementById(id).addEventListener("input",paint));
-paint();
-
-async function init(){
-  if(!invoke) return;
-  try{
-    const info = await invoke("check_ffmpeg");
-    if(info.installed){
-      const hwText = info.hw_accel.length ? " · hw: " + info.hw_accel.join(" / ") : "";
-      ffStatus.innerHTML = `<span class="dot"></span>${info.version.split(" ").slice(0,3).join(" ")}${hwText}`;
-      ffUpdVer.textContent = info.version.split(" ").slice(0,3).join(" ");
-    } else {
-      ffStatus.innerHTML = `<span class="dot" style="background:var(--acc)"></span>ffmpeg not found`;
-      ffUpdVer.textContent = "Not installed";
-    }
-  }catch(e){ console.error(e); }
-}
-init();
-
-async function pickFile(){
-  if(!openDialog){ alert("Run inside ZR Cutter desktop app to pick files."); return; }
-  const selected = await openDialog({ multiple: false });
-  if(!selected) return;
-  currentFile = selected;
-  fileName.textContent = selected.split(/[\\/]/).pop();
-  fileMeta.textContent = "Probing...";
-  try{
-    const raw = await invoke("probe_file", { path: selected });
-    const data = JSON.parse(raw);
-    const dur = parseFloat(data.format?.duration || "60");
-    totalDuration = dur;
-    const v = (data.streams||[]).find(s=>s.codec_type==="video");
-    const sizeMb = ((parseInt(data.format?.size||"0",10))/1048576).toFixed(1);
-    fileMeta.textContent = `${v ? v.width+"×"+v.height+" · "+v.codec_name : "Audio"} · ${dur.toFixed(1)}s · ${sizeMb} MB`;
-  }catch(e){
-    fileMeta.textContent = "Loaded";
-  }
-  paint();
-}
-
-async function runJob(){
-  if(!invoke){ alert("Desktop app required to execute ffmpeg."); return; }
-  if(!currentFile){ alert("Please select a file first."); return; }
-  runBtn.disabled = true;
-  runBtn.textContent = "Running...";
-  footStatus.textContent = "Processing...";
-  const args = buildArgs();
-  const jobEl = document.createElement("div");
-  jobEl.className = "job mono";
-  jobEl.innerHTML = `<span>${fileName.textContent} · ${cur}</span><div class="bar"><b style="width:50%"></b></div><span>running</span>`;
-  queueBox.appendChild(jobEl);
-  try{
-    const res = await invoke("run_ffmpeg", { args });
-    logBox.textContent = res.output;
-    jobEl.querySelector("b").style.width = "100%";
-    jobEl.querySelector("span:last-child").textContent = res.success ? "done" : "error";
-    footStatus.textContent = res.success ? "Completed!" : "Failed (check log)";
-  }catch(e){
-    logBox.textContent = String(e);
-    jobEl.querySelector("span:last-child").textContent = "error";
-  }
-  runBtn.disabled = false;
-  runBtn.textContent = "Run job";
-}
-
-function toggleLog(){ logBox.style.display = logBox.style.display==="block" ? "none" : "block"; }
-function copyCmd(){ navigator.clipboard?.writeText(cmd.innerText); }
-function toggleTheme(){
-  const r=document.documentElement;
-  const dark=r.getAttribute("data-theme")==="dark";
-  r.setAttribute("data-theme",dark?"light":"dark");
-  themeBtn.textContent=dark?"☀️ Light":"🌙 Night";
-}
-function openUpd(){ updModal.classList.add("open"); }
-function closeUpd(){ updModal.classList.remove("open"); }
-
-async function checkAppUpdate(btn){
-  btn.textContent="Checking...";
-  try{
-    const res = await fetch("https://api.github.com/repos/golam-mowla/ZR-Cutter/releases/latest");
-    if(res.ok){
-      const data = await res.json();
-      alert(`Latest release: ${data.tag_name} (Current: v1.0.0)`);
-    } else {
-      alert("You are on v1.0.0 (Latest).");
-    }
-  }catch{ alert("Could not reach GitHub."); }
-  btn.textContent="Check Update";
-}
-
-async function runFfmpegUpdate(btn){
-  if(!invoke){ alert("Run inside desktop app."); return; }
-  btn.textContent="Updating...";
-  const res = await invoke("update_ffmpeg");
-  logBox.textContent = res.output;
-  alert(res.success ? "FFmpeg updated!" : "Update finished (check log for details).");
-  btn.textContent="Update FFmpeg";
-  init();
-}
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const TA=window.__TAURI__,invoke=TA&&TA.core&&TA.core.invoke,listen=TA&&TA.event&&TA.event.listen,pick=TA&&TA.dialog&&TA.dialog.open;
+const toSrc=p=>TA&&TA.core&&TA.core.convertFileSrc?TA.core.convertFileSrc(p):p;
+const DEF={out:"",tpl:"{name}_{tool}_{date}",exists:"Auto-rename",theme:"Auto",par:1,low:true,hwaccel:"Auto",crf:20,preset:"medium",beep:true,open:false};
+let SET={...DEF};try{SET={...DEF,...JSON.parse(localStorage.getItem("zr")||"{}")}}catch(e){}
+const save=()=>{try{localStorage.setItem("zr",JSON.stringify(SET))}catch(e){}};
+const applyTheme=()=>{document.documentElement.dataset.theme=SET.theme=="Dark"?"dark":SET.theme=="Light"?"light":""};
+const MEDIA=["mp4","mkv","mov","webm","avi","m4v","ts","mp3","wav","flac","aac","m4a","ogg","opus"];
+const FM={Video:["mp4","mkv","mov","webm","avi"],Audio:["mp3","aac","m4a","wav","flac","opus","ogg"],"GIF / Image":["gif","webp","apng"]};
+const T={cut:["Cut / Trim","C"],merge:["Merge","M"],convert:["Convert","V"],compress:["Compress","K"],audio:["Extract Audio","A"],crop:["Crop / Resize","R"],speed:["Speed","S"],gif:["GIF Maker","G"],subs:["Subtitles","T"],batch:["Batch","B"]};
+const NOADV=["merge","batch","speed"],RANGE=["cut","audio","gif"];
+let tool="cut",A=0,B=100,cat="Video",SRC="",NAME="",D=768,SZ=1434,FPS=30,HASA=true,MERGE=[],INFO={hw:[]},playSel=false;
+const vid=$("#vid");
+const S=(k,l,o,v)=>`<label>${l}<select data-k="${k}">${o.map(x=>`<option${x==v?" selected":""}>${x}</option>`).join("")}</select></label>`;
+const N=(k,l,v)=>`<label>${l}<input data-k="${k}" type="number" value="${v}"></label>`;
+const X=(k,l,v,ph="")=>`<label>${l}<input data-k="${k}" value="${v}" placeholder="${ph}"></label>`;
+const C=(k,l,on)=>`<label class="ck"><input type="checkbox" data-k="${k}"${on?" checked":""}>${l}</label>`;
+const G=(k,l,o,v,e="")=>`<div class="gc"><span class="l">${l}</span><div class="seg" data-k="${k}" data-v="${v}">${o.map(x=>`<button data-v="${x}" class="${x==v?"on":""}">${x}</button>`).join("")}</div></div>${e}`;
+const R=h=>`<div class="gr">${h}</div>`;
+const ft=s=>{s=Math.max(0,s);const h=s/3600|0,m=s%3600/60|0;return[h,m].map(v=>String(v).padStart(2,0)).join(":")+":"+(s%60).toFixed(3).padStart(6,"0")};
+const fm=p=>ft(D*p/100);
+const pm=t=>{const q=t.split(":").map(Number);if(q.some(isNaN))return null;let s=0;q.forEach(v=>s=s*60+v);return Math.min(100,Math.max(0,s/D*100))};
+function rangeUI(){return`<div class="rng" id="rng"><div class="dim" id="d1" style="left:0"></div><div class="dim" id="d2" style="right:0"></div><div class="selb" id="sb"></div><div class="h a" id="ha">‹</div><div class="h b" id="hb">›</div><div class="ph" id="ph"></div></div>
+<div class="rul mono"><span>0:00</span><span>${ft(D*.25).slice(3,8)}</span><span>${ft(D*.5).slice(3,8)}</span><span>${ft(D*.75).slice(3,8)}</span><span>${ft(D).slice(3,8)}</span></div>
+<div class="tcs"><label>In<input class="tc" id="ti">
+<div class="nud"><button data-n="a-1">-1s</button><button data-n="a-${1/FPS}">-1f</button><button data-n="a${1/FPS}">+1f</button><button data-n="a1">+1s</button></div></label>
+<div class="mid mono" id="du"></div>
+<label>Out<input class="tc" id="to">
+<div class="nud"><button data-n="b-1">-1s</button><button data-n="b-${1/FPS}">-1f</button><button data-n="b${1/FPS}">+1f</button><button data-n="b1">+1s</button></div></label></div>
+<div class="l" style="margin-top:6px">Click the bar to seek the player · drag the red handles to set In and Out</div>`}
+function adv(){return`<details><summary>Advanced · filters, audio, metadata</summary>${R(S("rot","Rotate",["None","90° CW","90° CCW","180°"],"None")+S("flip","Flip",["None","Horizontal","Vertical"],"None")+C("dn","Denoise",0)+C("sh","Sharpen",0)+C("di","Deinterlace",0)+C("ln","Normalize loudness",0)+C("nm","Strip metadata",0)+C("hw","GPU encoder (H.264/H.265)",0))}
+<div class="gr"><label style="grid-column:1/-1">Custom ffmpeg args<input data-k="cu" class="mono" placeholder="-movflags +faststart"></label></div></details>
+<div class="l" style="margin-top:10px">Saves to <b>${SET.out||"Videos/ZR-Output"}</b> · change in ⚙ Settings</div>`}
+const out=(c,v)=>S("fmt","Output format",FM[c],v||FM[c][0]);
+const PL={"WhatsApp (16 MB)":[16,720],"Email (25 MB)":[25,720],"Web preview (8 MB)":[8,480],"Telegram (50 MB)":[50,1080]};
+const BP={"YouTube 1080p":{ext:"mp4",a:`-vf "scale=-2:'min(ih,1080)'" -c:v libx264 -crf 20 -pix_fmt yuv420p -c:a aac -b:a 192k`},"Reels 1080×1920":{ext:"mp4",a:`-vf "crop=ih*9/16:ih,scale=1080:1920" -c:v libx264 -crf 20 -pix_fmt yuv420p -c:a aac -b:a 192k`},"Small file (H.265)":{ext:"mp4",a:"-c:v libx265 -crf 28 -preset medium -pix_fmt yuv420p -c:a aac -b:a 128k"},"Audio MP3":{ext:"mp3",a:"-vn -c:a libmp3lame -b:a 192k"}};
+const P={
+cut:()=>rangeUI()+R(G("mode","Mode",["Lossless (copy)","Re-encode"],"Lossless (copy)")+out("Video")+C("na","Remove audio",0)),
+merge:()=>`<div class="chips" style="flex-direction:column">${MERGE.length?MERGE.map((f,i)=>`<span class="mrow">${i+1} · ${f.split(/[\\/]/).pop()} <b style="cursor:pointer" data-rm="${i}">✕</b></span>`).join(""):'<span>No files yet</span>'}</div><button class="b s" id="addm" style="margin-top:8px">+ Add files</button>`+R(G("mode","Mode",["Lossless concat","Re-encode"],"Lossless concat")+out("Video"))+`<div class="l" style="margin-top:6px">Lossless concat needs files with the same codec and size.</div>`,
+convert:()=>G("cat","Convert to",Object.keys(FM),cat)+(cat=="Video"?R(out("Video")+S("vc","Video codec",["H.264","H.265","AV1","VP9","ProRes"],"H.264")+N("crf","Quality (CRF)",SET.crf)+S("res","Resolution",["Original","2160p","1080p","720p","480p"],"Original")+S("fps","Frame rate",["Original","60","30","24"],"Original")+S("ac","Audio codec",["AAC","Opus","Copy","None"],"AAC")):cat=="Audio"?R(out("Audio")+S("ab","Bitrate",["96k","128k","192k","256k","320k"],"192k")+S("sr","Sample rate",["Original","44100","48000"],"Original")+S("ch","Channels",["Original","Stereo","Mono"],"Original")):R(out("GIF / Image")+N("gf","FPS",15)+N("gw","Width px",480))),
+compress:()=>`<div class="l">Source: <b class="mono">${SRC?NAME+" · "+SZ+" MB":"no file open"}</b> → compress to:</div>`+G("cm","Compress by",["Target size","Quality (CRF)","Platform preset"],"Target size",
+ `<div data-m="Target size">${R(N("mb","Target size (MB)",Math.max(1,Math.round(SZ/4)))+`<div class="chips">${[10,16,25,50,100,250].map(v=>`<span style="cursor:pointer" data-mb="${v}">${v} MB</span>`).join("")}</div>`)}</div>
+ <div data-m="Quality (CRF)">${R(`<label>Quality: <span id="cv">26</span> · low number = better, bigger<input data-k="q" type="range" min="18" max="38" value="26"></label>`)}</div>
+ <div data-m="Platform preset">${R(S("pl","Platform",Object.keys(PL),"WhatsApp (16 MB)"))}</div>`)
+ +R(S("cd","Codec",["H.264","H.265","AV1","VP9"],"H.265")+S("res","Resolution",["Original","1080p","720p","480p"],"Original")+S("fps","Frame rate",["Original","60","30","24"],"Original")+S("pr","Speed / efficiency",["ultrafast","fast","medium","slow","veryslow"],SET.preset)+S("ab","Audio",["Copy","64k","96k","128k","192k"],"128k")+out("Video"))+`<div class="est" id="est"></div>`,
+audio:()=>rangeUI()+R(out("Audio","mp3")+S("ab","Bitrate",["96k","128k","192k","256k","320k"],"192k")+S("sr","Sample rate",["Original","44100","48000"],"Original")+S("ch","Channels",["Original","Stereo","Mono"],"Original")+N("vol","Gain dB",0)),
+crop:()=>R(G("ar","Aspect",["9:16","1:1","4:5","16:9"],"9:16")+G("fit","Fit",["Crop","Blur pad"],"Crop")+out("Video")),
+speed:()=>R(G("sp","Speed",["0.5","1.5","2","4"],"2")+out("Video")),
+gif:()=>rangeUI()+R(out("GIF / Image","gif")+N("gf","FPS",15)+N("gw","Width px",480)+S("dt","Dither",["bayer","floyd_steinberg","none"],"bayer")+S("lp","Loop",["Forever","Once"],"Forever")),
+subs:()=>R(G("sm","Mode",["Burn in","Soft embed"],"Burn in")+`<label>Subtitle file<div style="display:flex;gap:6px"><input data-k="sf" placeholder="subs.srt"><button class="b s" id="sfb">Browse</button></div></label>`+N("fs","Font size",24)+S("pos","Position",["Bottom","Top","Middle"],"Bottom")+out("Video")),
+batch:()=>R(`<label>Input folder<div style="display:flex;gap:6px"><input data-k="bf" placeholder="C:\\Videos\\raw"><button class="b s" id="bro">Browse</button></div></label>`+S("bp","Apply preset",Object.keys(BP),"YouTube 1080p")+C("sub","Include subfolders",1))};
+function st(){const o={};$$("#panel [data-k]").forEach(e=>{o[e.dataset.k]=e.classList.contains("seg")?e.dataset.v:e.type=="checkbox"?e.checked:e.value});return o}
+const VC={"H.264":"libx264","H.265":"libx265","AV1":"libsvtav1","VP9":"libvpx-vp9","ProRes":"prores_ks"},AC={mp3:"libmp3lame",aac:"aac",m4a:"aac",wav:"pcm_s16le",flac:"flac",opus:"libopus",ogg:"libvorbis"};
+const HW={NVENC:{"H.264":"h264_nvenc","H.265":"hevc_nvenc"},QSV:{"H.264":"h264_qsv","H.265":"hevc_qsv"},AMF:{"H.264":"h264_amf","H.265":"hevc_amf"}};
+const H={"2160p":2160,"1080p":1080,"720p":720,"480p":480};
+const fam=()=>{const h=SET.hwaccel;return h=="CPU only"?null:h=="Auto"?(INFO.hw[0]||null):h};
+function enc(cd,r,pr,hw,f){
+ if(f=="webm")cd="VP9";const fa=fam(),ok=hw&&fa&&HW[fa]&&HW[fa][cd];
+ if(ok){const q=r.kbps?`-b:v ${r.kbps}k`:fa=="NVENC"?`-rc vbr -cq ${r.crf} -b:v 0`:fa=="QSV"?`-global_quality ${r.crf}`:`-rc cqp -qp_i ${r.crf} -qp_p ${r.crf}`;return`-c:v ${ok} ${q}`}
+ const q=r.kbps?`-b:v ${r.kbps}k`:cd=="ProRes"?"-profile:v 3":cd=="VP9"?`-crf ${r.crf} -b:v 0`:`-crf ${r.crf}`;
+ return`-c:v ${VC[cd]} ${q}`+(pr&&(cd=="H.264"||cd=="H.265")?` -preset ${pr}`:"")+(cd=="H.264"||cd=="H.265"?" -pix_fmt yuv420p":"")}
+const escP=p=>p.replace(/\\/g,"/").replace(/:/g,"\\:");
+function aud(s,f,af){return`-vn -c:a ${AC[f]}`+(["wav","flac"].includes(f)?"":" -b:a "+s.ab)+(s.sr&&s.sr!="Original"?" -ar "+s.sr:"")+(s.ch=="Mono"?" -ac 1":s.ch=="Stereo"?" -ac 2":"")+(af.push(+s.vol?`volume=${s.vol}dB`:""),"")}
+function build(o={}){
+ const s=st(),vf=[],af=[],a=[],I=SRC?`"${SRC}"`:"input.mp4",f=s.fmt||"mp4",O=o.out?`"${o.out}"`:`output.${f}`;
+ const rg=RANGE.includes(tool),dur=Math.max(.1,(B-A)/100*D),ss=rg?`-ss ${fm(A)} `:"",tt=rg?` -t ${dur.toFixed(3)}`:"",hwOn=!!s.hw,acod=f=="webm"?"-c:a libopus":"-c:a aac";
+ let x="",cx=false;
+ if(s.res&&H[s.res])vf.push(`scale=-2:'min(ih,${H[s.res]})'`);
+ if(s.fps&&s.fps!="Original")a.push("-r "+s.fps);
+ if(tool=="cut"){x=`${ss}-i ${I}${tt} `+(s.mode=="Re-encode"?`${enc("H.264",{crf:SET.crf},SET.preset,hwOn,f)} ${acod}`:"-c copy")+(s.na?" -an":"")}
+ else if(tool=="merge"){return`ffmpeg -f concat -safe 0 -i ${o.list?`"${o.list}"`:"list.txt"} `+(s.mode=="Re-encode"?`${enc("H.264",{crf:SET.crf},SET.preset,false,f)} ${acod}`:"-c copy")+` ${O}`}
+ else if(tool=="convert"){
+  if(cat=="Video"){x=`-i ${I} ${enc(s.vc,{crf:s.crf},SET.preset,hwOn,f)} `+(s.ac=="None"?"-an":s.ac=="Copy"?"-c:a copy":s.ac=="Opus"||f=="webm"?"-c:a libopus":"-c:a aac")}
+  else if(cat=="Audio"){x=`-i ${I} ${aud(s,f,af)}`}
+  else{vf.push(f=="gif"?`fps=${s.gf},scale=${s.gw}:-1:flags=lanczos,split[a][b];[a]palettegen[p];[b][p]paletteuse`:`fps=${s.gf},scale=${s.gw}:-1:flags=lanczos`);x=`-i ${I} -an`}}
+ else if(tool=="compress"){
+  const abk=s.ab=="Copy"?128:parseInt(s.ab),size=s.cm=="Platform preset"?PL[s.pl][0]:+s.mb;
+  if(s.cm=="Platform preset"&&!H[s.res])vf.push(`scale=-2:'min(ih,${PL[s.pl][1]})'`);
+  const rate=s.cm=="Quality (CRF)"?{crf:+s.q}:{kbps:Math.max(100,Math.round(size*8192/D-abk))};
+  x=`-i ${I} ${enc(s.cd,rate,s.pr,hwOn,f)} `+(s.ab=="Copy"?"-c:a copy":`${acod} -b:a ${s.ab}`)}
+ else if(tool=="audio"){x=`${ss}-i ${I}${tt} ${aud(s,f,af)}`}
+ else if(tool=="crop"){const W={"9:16":[1080,1920],"1:1":[1080,1080],"4:5":[1080,1350],"16:9":[1920,1080]}[s.ar],cr={"9:16":"crop=ih*9/16:ih","1:1":"crop=ih:ih","4:5":"crop=ih*4/5:ih","16:9":"crop=iw:iw*9/16"}[s.ar];
+  if(s.fit=="Blur pad"){cx=true;x=`-i ${I} -filter_complex "[0:v]split[a][b];[a]scale=${W[0]}:${W[1]}:force_original_aspect_ratio=increase,crop=${W[0]}:${W[1]},boxblur=25[bg];[b]scale=${W[0]}:${W[1]}:force_original_aspect_ratio=decrease[fg];[bg][fg]overlay=(W-w)/2:(H-h)/2" -c:v libx264 -crf 20 -pix_fmt yuv420p -c:a copy`}
+  else{vf.push(`${cr},scale=${W[0]}:${W[1]}`);x=`-i ${I} -c:v libx264 -crf 20 -pix_fmt yuv420p -c:a copy`}}
+ else if(tool=="speed"){const sp=s.sp;return HASA?`ffmpeg -i ${I} -filter_complex "[0:v]setpts=PTS/${sp}[v];[0:a]${sp=="4"?"atempo=2,atempo=2":"atempo="+sp}[a]" -map "[v]" -map "[a]" ${O}`:`ffmpeg -i ${I} -filter:v "setpts=PTS/${sp}" -an ${O}`}
+ else if(tool=="gif"){vf.push(`fps=${s.gf},scale=${s.gw}:-1:flags=lanczos,split[a][b];[a]palettegen[p];[b][p]paletteuse=dither=${s.dt}`);x=`${ss}-i ${I}${tt} -an`;a.push(s.lp=="Once"?"-loop -1":"-loop 0")}
+ else if(tool=="subs"){const al={Bottom:2,Top:6,Middle:10}[s.pos],sf=s.sf||"subs.srt";
+  if(s.sm=="Burn in"){vf.push(`subtitles='${escP(sf)}':force_style='FontSize=${s.fs},Alignment=${al}'`);x=`-i ${I} -c:a copy`}
+  else x=`-i ${I} -i "${sf}" -map 0 -map 1 -c copy -c:s ${f=="mkv"?"srt":"mov_text"}`}
+ else return`# Batch: apply "${s.bp||""}" to every media file in the folder, one job per file`;
+ if(s.rot&&s.rot!="None")vf.push({"90° CW":"transpose=1","90° CCW":"transpose=2","180°":"hflip,vflip"}[s.rot]);
+ if(s.flip=="Horizontal")vf.push("hflip");if(s.flip=="Vertical")vf.push("vflip");
+ if(s.dn)vf.push("hqdn3d");if(s.sh)vf.push("unsharp");if(s.di)vf.push("yadif");
+ if(s.ln)af.push("loudnorm");
+ const v=cx?[]:vf.filter(Boolean),w=af.filter(Boolean);
+ return`ffmpeg ${x}${v.length?` -vf "${v.join(",")}"`:""}${w.length?` -af "${w.join(",")}"`:""} ${a.join(" ")}${s.nm?" -map_metadata -1":""} ${s.cu||""} ${O}`.replace(/ {2,}/g," ")}
+function tok(c){const r=[];let cur="",q=false,has=false;for(const ch of c){if(ch=='"'){q=!q;has=true}else if(ch==" "&&!q){if(cur||has){r.push(cur);cur="";has=false}}else cur+=ch}if(cur||has)r.push(cur);return r}
+function upd(){
+ const s=st();$$("[data-m]").forEach(e=>e.hidden=e.dataset.m!==s.cm);
+ if($("#cv"))$("#cv").textContent=s.q;
+ if($("#est")){const cf={"H.264":1,"H.265":.6,"AV1":.5,"VP9":.65}[s.cd],rs={Original:1,"1080p":1,"720p":.45,"480p":.2}[s.res];
+  let e=s.cm=="Quality (CRF)"?SZ*.18*cf*rs*Math.pow(2,(23-s.q)/6):s.cm=="Platform preset"?PL[s.pl][0]:+s.mb;e=Math.max(1,Math.round(e));
+  $("#est").innerHTML=`Estimated output: <b>~${e} MB</b> from ${SZ} MB · saves <b>${Math.max(0,Math.round(100-e/SZ*100))}%</b>`}
+ $("#cmd").innerHTML=build().replace(/^(ffmpeg)/,"<i>$1</i>").replace(/(\s-[a-zA-Z:_]+)/g,"<em>$1</em>")}
+function tick(){const ph=$("#ph");if(ph){ph.style.display=SRC?"":"none";ph.style.left=(vid.currentTime/D*100||0)+"%"}
+ if(playSel&&vid.currentTime>=B/100*D){if($("#lp").checked){vid.currentTime=A/100*D}else{vid.pause();playSel=false}}}
+function paint(){if(!$("#rng"))return;const lo=Math.min(A,B),hi=Math.max(A,B);A=lo;B=hi;
+ $("#d1").style.width=lo+"%";$("#d2").style.width=(100-hi)+"%";$("#sb").style.cssText=`left:${lo}%;width:${hi-lo}%`;$("#ha").style.left=lo+"%";$("#hb").style.left=hi+"%";
+ $("#ti").value=fm(lo);$("#to").value=fm(hi);$("#du").textContent="Length "+ft(D*(hi-lo)/100).slice(0,8);tick()}
+function bindRange(){if(!$("#rng"))return;
+ const mv=w=>e=>{const r=$("#rng").getBoundingClientRect(),p=Math.max(0,Math.min(100,(e.clientX-r.left)/r.width*100));w=="a"?A=p:B=p;paint();upd()};
+ ["a","b"].forEach(w=>$("#h"+w).addEventListener("pointerdown",e=>{e.preventDefault();e.stopPropagation();const m=mv(w),u=()=>{removeEventListener("pointermove",m);removeEventListener("pointerup",u)};addEventListener("pointermove",m);addEventListener("pointerup",u)}));
+ $("#rng").addEventListener("pointerdown",e=>{if(!SRC)return;const r=$("#rng").getBoundingClientRect();vid.currentTime=Math.max(0,Math.min(D,(e.clientX-r.left)/r.width*D))});
+ $("#ti").onchange=e=>{const p=pm(e.target.value);if(p!=null)A=p;paint();upd()};$("#to").onchange=e=>{const p=pm(e.target.value);if(p!=null)B=p;paint();upd()};
+ $$("[data-n]").forEach(b=>b.onclick=()=>{const w=b.dataset.n[0],d=parseFloat(b.dataset.n.slice(1))/D*100;w=="a"?A=Math.max(0,A+d):B=Math.min(100,B+d);paint();upd()});paint()}
+function render(){$("#title").textContent=T[tool][0];$("#panel").innerHTML=P[tool]()+(NOADV.includes(tool)?"":adv());bindRange();upd();$("#outp").textContent="Out: "+(SET.out||"Videos/ZR-Output");$$("#nav button").forEach(b=>b.classList.toggle("on",b.dataset.t==tool))}
+Object.entries(T).forEach(([k,[n,c]])=>{const b=document.createElement("button");b.dataset.t=k;b.innerHTML=n+"<small class='mono'>"+c+"</small>";b.onclick=()=>{tool=k;render()};$("#nav").appendChild(b)});
+$("#panel").addEventListener("input",upd);$("#panel").addEventListener("change",upd);
+$("#panel").addEventListener("click",async e=>{const t=e.target,b=t.closest(".seg button");
+ if(b){const g=b.parentNode;g.dataset.v=b.dataset.v;if(g.dataset.k=="cat"){cat=b.dataset.v;render();return}$$("button",g).forEach(x=>x.classList.toggle("on",x==b));upd();return}
+ if(t.dataset.mb){$("[data-k=mb]").value=t.dataset.mb;upd()}
+ if(t.dataset.rm!==undefined){MERGE.splice(+t.dataset.rm,1);render()}
+ if(t.id=="addm"&&pick){const r=await pick({multiple:true,filters:[{name:"Media",extensions:MEDIA}]});if(r){MERGE.push(...[].concat(r));render()}}
+ if(t.id=="sfb"&&pick){const r=await pick({filters:[{name:"Subtitles",extensions:["srt","ass","vtt"]}]});if(r){$("[data-k=sf]").value=r;upd()}}
+ if(t.id=="bro"&&pick){const r=await pick({directory:true});if(r){$("[data-k=bf]").value=r;upd()}}});
+/* player */
+function pmsg(t){$("#pm").textContent=t}
+vid.addEventListener("timeupdate",tick);
+vid.addEventListener("error",async()=>{if(!invoke||!SRC||vid.dataset.proxy)return;pmsg("Built-in player cannot play this format. Making a light preview…");
+ try{const px=await invoke("make_proxy",{path:SRC});vid.dataset.proxy=1;vid.src=toSrc(px);pmsg("Playing a low-quality preview copy. Exports use the original file.")}catch(e){pmsg("Preview failed: "+e)}});
+$("#rate").onchange=e=>vid.playbackRate=parseFloat(e.target.value);
+const cur=()=>vid.currentTime/D*100;
+$("#si").onclick=()=>{if(SRC){A=cur();paint();upd()}};$("#so").onclick=()=>{if(SRC){B=cur();paint();upd()}};
+$("#ps").onclick=()=>{if(!SRC)return;vid.currentTime=A/100*D;playSel=true;vid.play()};
+vid.addEventListener("pause",()=>{if(vid.currentTime<B/100*D-.05)playSel=false});
+async function openFile(p){
+ SRC=p;NAME=p.split(/[\\/]/).pop();$("#fn").textContent=NAME;A=0;B=100;delete vid.dataset.proxy;
+ try{const j=JSON.parse(await invoke("probe_file",{path:p})),vs=j.streams.find(x=>x.codec_type=="video"),as=j.streams.find(x=>x.codec_type=="audio");
+  D=parseFloat(j.format.duration)||D;SZ=Math.max(1,Math.round(j.format.size/1048576));HASA=!!as;
+  if(vs&&vs.r_frame_rate){const[n,d]=vs.r_frame_rate.split("/").map(Number);FPS=d?n/d:30;FPS=Math.round(FPS*100)/100||30}
+  $("#fc").innerHTML=[vs&&`${vs.width}×${vs.height}`,vs&&vs.codec_name.toUpperCase(),vs&&FPS+" fps",as?`${as.codec_name.toUpperCase()} ${as.channels}ch`:"no audio",ft(D).slice(0,8),SZ+" MB"].filter(Boolean).map(t=>`<span>${t}</span>`).join("");
+  $("#pl").hidden=!vs&&!as;vid.src=toSrc(p);pmsg("Space play/pause · , . step frame · I / O set In and Out")}
+ catch(e){$("#fc").innerHTML=`<span>Could not read this file: ${String(e).slice(0,120)}</span>`}
+ render()}
+async function openDlg(){if(!pick){alert("Open this in the ZR Cutter desktop app.");return}const r=await pick({multiple:false,filters:[{name:"Media",extensions:MEDIA}]});if(!r)return;if(tool=="merge"){MERGE.push(r);render()}else openFile(r)}
+$("#open").onclick=openDlg;
+if(listen)listen("tauri://drag-drop",e=>{const ps=(e.payload&&e.payload.paths)||[];if(!ps.length)return;if(tool=="merge"){MERGE.push(...ps);render()}else openFile(ps[0])});
+/* queue */
+let jobs=[],jn=0;
+const fmtEta=s=>s>0?(s>=60?Math.floor(s/60)+"m "+Math.round(s%60)+"s":Math.round(s)+"s"):"";
+function draw(){const run=jobs.filter(j=>j.status=="running").length;$("#stat").textContent=run?`Working: ${run} job${run>1?"s":""} running`:"Ready";
+ $("#q").innerHTML=jobs.length?jobs.map(j=>`<div class="job ${j.status}"><div class="t"><span>${j.name} · ${j.tool}</span><small>${j.status=="running"?Math.round(j.pct)+"%":j.status}</small></div><div class="bar"><b style="width:${j.status=="done"?100:j.pct}%"></b></div>
+ <small class="mono">${j.status=="running"?(j.speed?j.speed.toFixed(1)+"x · ":"")+(fmtEta(j.eta)?"ETA "+fmtEta(j.eta):j.dur?"":"working…"):""}</small>
+ <div class="row">${["running","queued","held"].includes(j.status)?`<button class="b s" data-a="cancel" data-id="${j.id}">Cancel</button>`:`<button class="b s" data-a="rm" data-id="${j.id}">Remove</button>`}${j.status=="done"?`<button class="b s" data-a="show" data-id="${j.id}">Show</button>`:""}${j.status=="error"?`<button class="b s" data-a="log" data-id="${j.id}">Log</button>`:""}</div></div>`).join(""):'<div class="empty">No jobs yet. Jobs run in the background, so the app never freezes.</div>'}
+$("#q").addEventListener("click",async e=>{const b=e.target.closest("[data-a]");if(!b)return;const j=jobs.find(x=>x.id==b.dataset.id);if(!j)return;
+ if(b.dataset.a=="cancel"){if(j.status=="running")await invoke("cancel_job",{id:j.id});else{j.status="cancelled";draw()}}
+ else if(b.dataset.a=="rm"){jobs=jobs.filter(x=>x!==j);draw()}
+ else if(b.dataset.a=="show")invoke("open_folder",{path:j.out});
+ else if(b.dataset.a=="log"){$("#log").hidden=false;$("#log").textContent=j.cmd+"\n\n"+(j.log||"(no log)")}});
+function pump(){const run=jobs.filter(j=>j.status=="running").length;let n=Math.max(1,+SET.par)-run;for(const j of jobs){if(n<=0)break;if(j.status=="queued"){start(j);n--}}}
+async function start(j){j.status="running";draw();try{await invoke("run_ffmpeg",{id:j.id,args:j.args,duration:j.dur,lowPriority:!!SET.low,out:j.out})}catch(e){j.status="error";j.log=String(e);draw();pump()}}
+function beep(){try{const c=new AudioContext(),o=c.createOscillator(),g=c.createGain();o.connect(g);g.connect(c.destination);g.gain.value=.08;o.frequency.value=880;o.start();o.stop(c.currentTime+.25)}catch(e){}}
+if(listen){listen("job-progress",e=>{const p=e.payload,j=jobs.find(x=>x.id==p.id);if(j){j.pct=p.percent;j.speed=p.speed;j.eta=p.eta;draw()}});
+ listen("job-done",e=>{const p=e.payload,j=jobs.find(x=>x.id==p.id);if(!j)return;j.status=p.cancelled?"cancelled":p.success?"done":"error";if(p.success)j.pct=100;j.log=p.log;
+  if(j.status=="error"){$("#log").hidden=false;$("#log").textContent=j.cmd+"\n\n"+(p.log||"")}
+  draw();pump();if(!jobs.some(x=>["running","queued"].includes(x.status))){if(SET.beep&&j.status=="done")beep();if(SET.open&&j.status=="done")invoke("open_folder",{path:j.out})}})}
+const stemName=()=>NAME.replace(/\.[^.]+$/,"")||"output";
+const fill=(nm,tl)=>{const d=new Date(),z=n=>String(n).padStart(2,0);return SET.tpl.replace("{name}",nm).replace("{tool}",tl).replace("{date}",`${d.getFullYear()}${z(d.getMonth()+1)}${z(d.getDate())}-${z(d.getHours())}${z(d.getMinutes())}${z(d.getSeconds())}`)};
+const mk=(stem,ext)=>invoke("make_output",{dir:SET.out,stem,ext,overwrite:SET.exists=="Overwrite"});
+const add=(j,held)=>{j.id="j"+(++jn)+"_"+Date.now();j.status=held?"held":"queued";j.pct=0;j.eta=0;j.speed=0;jobs.push(j)};
+async function enqueue(held){
+ if(!invoke){alert("Open this in the ZR Cutter desktop app to run jobs.");return}
+ const s=st();
+ try{
+  if(tool=="batch"){
+   if(!s.bf){alert("Choose an input folder first.");return}
+   const files=await invoke("list_media",{dir:s.bf,recursive:!!s.sub}),pr=BP[s.bp];
+   if(!files.length){alert("No media files found in that folder.");return}
+   for(const p of files){let dur=0;try{dur=parseFloat(JSON.parse(await invoke("probe_file",{path:p})).format.duration)||0}catch(e){}
+    const nm=p.split(/[\\/]/).pop().replace(/\.[^.]+$/,""),o=await mk(fill(nm,"batch"),pr.ext);
+    add({name:nm,tool:"Batch",args:["-i",p,...tok(pr.a),o],dur,out:o,cmd:"ffmpeg -i "+p+" "+pr.a},held)}
+  }else{
+   if(tool=="merge"&&MERGE.length<2){alert("Add at least 2 files to merge.");return}
+   if(tool!="merge"&&!SRC){alert("Open a file first.");return}
+   const f=s.fmt||"mp4",o=await mk(fill(tool=="merge"?"merged":stemName(),T[tool][0].toLowerCase().replace(/\W+/g,"-")),f);
+   const list=tool=="merge"?await invoke("write_concat_list",{files:MERGE}):null,cmd=build({out:o,list});
+   const dur=tool=="merge"?0:tool=="speed"?D/parseFloat(s.sp):RANGE.includes(tool)?D*(B-A)/100:D;
+   add({name:tool=="merge"?"merged":NAME,tool:T[tool][0],args:tok(cmd).slice(1),dur,out:o,cmd},held)}
+  draw();if(!held)pump()}
+ catch(e){alert("Could not start: "+e)}}
+$("#run").onclick=()=>enqueue(false);$("#addq").onclick=()=>enqueue(true);
+$("#startq").onclick=()=>{jobs.forEach(j=>{if(j.status=="held")j.status="queued"});draw();pump()};
+$("#clr").onclick=()=>{jobs=jobs.filter(j=>["running","queued","held"].includes(j.status));draw()};
+$("#lg").onclick=()=>$("#log").hidden=!$("#log").hidden;
+$("#cp").onclick=()=>navigator.clipboard&&navigator.clipboard.writeText($("#cmd").innerText);
+$("#thm").onclick=()=>{const dark=getComputedStyle(document.documentElement).getPropertyValue("--bg").trim()=="#0e1013";SET.theme=dark?"Light":"Dark";save();applyTheme()};
+addEventListener("keydown",e=>{const t=e.target;if(["INPUT","SELECT","TEXTAREA"].includes(t.tagName)||e.ctrlKey||e.metaKey||e.altKey||!$("#ov").hidden)return;const k=e.key.toLowerCase();
+ const tk=Object.keys(T).find(x=>T[x][1].toLowerCase()==k);if(tk){tool=tk;render();return}
+ if(!SRC)return;
+ if(k==" "){e.preventDefault();vid.paused?vid.play():vid.pause()}
+ else if(k=="i"){A=cur();paint();upd()}else if(k=="o"){B=cur();paint();upd()}
+ else if(k==","||k=="."){vid.pause();vid.currentTime=Math.max(0,vid.currentTime+(k==","?-1:1)/FPS)}});
+/* settings */
+const TB={General:[["Output folder","out","dir"],["File name template","tpl","text","Use {name}, {tool}, {date}"],["If file exists","exists",["Auto-rename","Overwrite"]],["Theme","theme",["Auto","Dark","Light"]]],
+Performance:[["Parallel jobs","par",["1","2","3"]],["Low CPU priority","low","chk","Keeps the PC smooth while encoding"],["Hardware acceleration","hwaccel",["Auto","NVENC","QSV","AMF","CPU only"],"Used when GPU encoder is ticked in Advanced"]],
+"Encode defaults":[["Default CRF","crf","num","Lower = better quality, bigger file"],["Default speed preset","preset",["ultrafast","fast","medium","slow","veryslow"]]],
+"After finish":[["Play a sound","beep","chk","When all jobs are done"],["Open output folder","open","chk","After the last job succeeds"]],
+FFmpeg:[["Update FFmpeg","","btn","Windows only, uses winget"]]};
+let tb="General";
+function collect(){$$("[data-s]").forEach(e=>{const k=e.dataset.s,d=DEF[k];SET[k]=e.type=="checkbox"?e.checked:typeof d=="number"?Number(e.value):e.value})}
+function stab(){$("#tabs").innerHTML=Object.keys(TB).map(k=>`<button class="${k==tb?"on":""}" data-t="${k}">${k}</button>`).join("");
+ $("#sbd").innerHTML=TB[tb].map(([l,k,t,d])=>{let c;
+  if(Array.isArray(t)){c=`<select data-s="${k}">${t.map(x=>`<option${String(SET[k])==x?" selected":""}>${x}</option>`).join("")}</select>`}
+  else if(t=="chk")c=`<input type="checkbox" data-s="${k}"${SET[k]?" checked":""}>`;
+  else if(t=="num")c=`<input type="number" data-s="${k}" value="${SET[k]}">`;
+  else if(t=="dir")c=`<div style="display:flex;gap:6px"><input data-s="${k}" value="${SET[k]}" placeholder="Videos/ZR-Output"><button class="b s" data-br="${k}">Browse</button></div>`;
+  else if(t=="btn")c=`<button class="b s" id="upd2">Update FFmpeg</button>`;
+  else c=`<input data-s="${k}" value="${SET[k]}">`;
+  return`<div class="rw"><div>${l}${d?`<small>${d}</small>`:""}</div>${c}</div>`}).join("");
+ $$("#tabs button").forEach(b=>b.onclick=()=>{collect();tb=b.dataset.t;stab()});
+ $$("[data-br]").forEach(b=>b.onclick=async()=>{const p=pick&&await pick({directory:true});if(p)$(`[data-s=${b.dataset.br}]`).value=p});
+ const u=$("#upd2");if(u)u.onclick=updFF}
+$("#setb").onclick=()=>{stab();$("#ov").hidden=false};$("#cl").onclick=()=>$("#ov").hidden=true;
+$("#cl2").onclick=()=>{collect();save();applyTheme();$("#ov").hidden=true;render()};
+async function initFF(){if(!invoke){$("#ff").textContent="preview mode (not in desktop app)";return}
+ try{const i=await invoke("check_ffmpeg");INFO.hw=i.hw_accel||[];$("#ff").textContent=i.installed?`${i.version.split(" ").slice(0,3).join(" ")} · GPU: ${INFO.hw.join(" / ")||"none found"}`:"ffmpeg not found. Install: winget install Gyan.FFmpeg"}catch(e){$("#ff").textContent="ffmpeg check failed"}}
+async function updFF(){if(!invoke)return alert("Desktop app required.");$("#ff").textContent="Updating ffmpeg…";try{const r=await invoke("update_ffmpeg");alert(r.success?"FFmpeg updated.":"Update failed:\n"+r.output.slice(-400))}catch(e){alert(e)}initFF()}
+applyTheme();render();draw();initFF();
 </script>
 </body>
 </html>
