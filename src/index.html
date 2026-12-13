@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<title>ZR Cutter</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{
+  --bg:#0e1013;--panel:#161a1f;--panel2:#1c2128;--line:#262d36;--text:#e6e9ee;--mut:#8b95a3;--acc:#ff4d3d;--acc2:#3ddc97;--code:#0a0c0f;
+}
+:root[data-theme="light"]{
+  --bg:#f3f4f6;--panel:#ffffff;--panel2:#f0f2f5;--line:#dde1e7;--text:#15181d;--mut:#667085;--code:#10141a
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:14px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif;transition:background .15s,color .15s}
+.mono{font-family:ui-monospace,"JetBrains Mono",Consolas,monospace}
+.app{min-height:100vh;background:var(--panel);display:grid;grid-template-columns:190px 1fr;grid-template-rows:auto 1fr auto}
+.top{grid-column:1/3;display:flex;align-items:center;gap:10px;padding:8px 14px;border-bottom:1px solid var(--line);background:var(--panel2);flex-wrap:wrap}
+.logo{font-weight:800;letter-spacing:.5px}.logo b{color:var(--acc)}
+.tag{font-size:11px;color:var(--mut);margin-left:auto}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--acc2);display:inline-block;margin-right:5px}
+.top-btn{all:unset;cursor:pointer;font-size:12px;padding:4px 10px;border-radius:6px;background:var(--panel);border:1px solid var(--line);color:var(--text);display:inline-flex;align-items:center;gap:5px}
+.top-btn:hover{border-color:var(--acc)}
+nav{border-right:1px solid var(--line);padding:10px;display:flex;flex-direction:column;gap:2px;background:var(--panel)}
+nav button{all:unset;cursor:pointer;padding:8px 10px;border-radius:8px;color:var(--mut);display:flex;justify-content:space-between}
+nav button:hover{background:var(--panel2);color:var(--text)}
+nav button.on{background:var(--panel2);color:var(--text);box-shadow:inset 3px 0 var(--acc)}
+nav small{opacity:.6}
+main{padding:16px;display:flex;flex-direction:column;gap:14px;min-width:0}
+.drop{border:1.5px dashed var(--line);border-radius:10px;padding:14px;display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.drop .n{font-weight:600}.drop .m{color:var(--mut);font-size:12px}
+.btn{all:unset;cursor:pointer;background:var(--acc);color:#fff;padding:8px 16px;border-radius:8px;font-weight:600;font-size:13px}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.btn.g{background:var(--panel2);color:var(--text);border:1px solid var(--line)}
+.tl{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:12px}
+.track{position:relative;height:44px;border-radius:6px;background:repeating-linear-gradient(90deg,#2a323c 0 2px,#20262e 2px 14px)}
+:root[data-theme="light"] .track{background:repeating-linear-gradient(90deg,#cbd5e1 0 2px,#e2e8f0 2px 14px)}
+.sel{position:absolute;top:-3px;bottom:-3px;border:2px solid var(--acc);background:#ff4d3d22;border-radius:6px}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin-top:10px;align-items:end}
+label{font-size:11px;color:var(--mut);display:flex;flex-direction:column;gap:3px}
+input,select{background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:6px;padding:6px 8px;font:inherit;width:130px}
+input[type=range]{padding:0;width:100%}
+.sl{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+.opts{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;color:var(--mut)}
+.opts label{flex-direction:row;align-items:center;gap:6px;font-size:12.5px;cursor:pointer}
+.opts input{width:auto}
+.cmd{background:var(--code);border-radius:10px;padding:10px 12px;color:#d6f5e4;font-size:12.5px;word-break:break-all;display:flex;gap:10px;align-items:start}
+.cmd code{flex:1}.cmd i{color:var(--acc);font-style:normal}.cmd em{color:#7cb7ff;font-style:normal}
+.q{display:flex;flex-direction:column;gap:6px}
+.job{display:grid;grid-template-columns:1fr 90px 70px;gap:10px;align-items:center;font-size:12px}
+.bar{height:6px;background:var(--panel2);border-radius:4px;overflow:hidden}.bar b{display:block;height:100%;background:var(--acc2);transition:width .2s}
+.log{background:var(--code);color:#9aa;border-radius:8px;padding:8px 10px;font-size:11px;max-height:110px;overflow-y:auto;white-space:pre-wrap;display:none}
+footer{grid-column:1/3;border-top:1px solid var(--line);padding:6px 14px;font-size:11px;color:var(--mut);display:flex;gap:16px;flex-wrap:wrap;background:var(--panel2)}
+h4{margin:0 0 6px;font-size:11px;letter-spacing:1px;text-transform:uppercase;color:var(--mut)}
+
+.modal-bg{position:fixed;inset:0;background:rgba(0,0,0,.6);display:none;place-items:center;z-index:50}
+.modal-bg.open{display:grid}
+.modal{width:420px;max-width:92vw;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px;display:flex;flex-direction:column;gap:12px}
+.modal-head{display:flex;justify-content:space-between;align-items:center;font-weight:700}
+.upd-item{background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:10px 12px;display:flex;justify-content:space-between;align-items:center;gap:10px}
+.upd-item .t{font-weight:600;font-size:13px}.upd-item .s{font-size:11px;color:var(--mut)}
+
+@media(max-width:700px){
+  .app{grid-template-columns:1fr}
+  .top,footer{grid-column:1}
+  nav{flex-direction:row;overflow-x:auto;border-right:0;border-bottom:1px solid var(--line)}
+  nav button{white-space:nowrap}nav small{display:none}
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="top">
+    <span class="logo">ZR <b>CUTTER</b></span>
+    <span class="tag mono" id="ffStatus"><span class="dot"></span>Checking ffmpeg...</span>
+    <button class="top-btn" id="themeBtn" onclick="toggleTheme()">🌙 Night</button>
+    <button class="top-btn" onclick="openUpd()">🔄 Updates</button>
+  </div>
+
+  <nav id="nav"></nav>
+
+  <main>
+    <div class="drop">
+      <div>
+        <div class="n mono" id="fileName">No file selected</div>
+        <div class="m mono" id="fileMeta">Click "Open file" to load a video or audio file</div>
+      </div>
+      <div style="display:flex;gap:8px"><button class="btn g" onclick="pickFile()">Open file</button></div>
+    </div>
+
+    <div class="tl" id="tool">
+      <h4 id="title">Cut / Trim</h4>
+      <div class="track"><div class="sel" id="sel"></div></div>
+      <div class="sl">
+        <label>Start <input type="range" id="a" min="0" max="100" value="0"></label>
+        <label>End <input type="range" id="b" min="0" max="100" value="100"></label>
+      </div>
+      <div class="row">
+        <label>In <input class="mono" id="ti" value="00:00:00.000"></label>
+        <label>Out <input class="mono" id="to" value="00:01:00.000"></label>
+        <label>Mode <select id="mode"><option value="copy">Lossless (stream copy)</option><option value="enc">Re-encode</option></select></label>
+        <label>Format <select id="fmtSel"><option>mp4</option><option>mkv</option><option>mov</option><option>webm</option><option>mp3</option><option>gif</option></select></label>
+      </div>
+      <div class="opts" style="margin-top:10px">
+        <label><input type="checkbox" id="chkNoAudio"> Remove audio</label>
+        <label><input type="checkbox" id="chkHw"> Hardware accel</label>
+      </div>
+    </div>
+
+    <div>
+      <h4>Live ffmpeg command</h4>
+      <div class="cmd mono"><code id="cmd"></code><button class="btn g" style="padding:4px 10px" onclick="copyCmd()">Copy</button></div>
+    </div>
+
+    <div style="display:flex;gap:8px">
+      <button class="btn" id="runBtn" onclick="runJob()">Run job</button>
+      <button class="btn g" onclick="toggleLog()">Toggle log</button>
+    </div>
+
+    <div class="log mono" id="logBox"></div>
+
+    <div class="q" id="queueBox">
+      <h4>Recent Jobs</h4>
+    </div>
+  </main>
+
+  <footer class="mono">
+    <span id="footStatus">Ready</span>
+    <span>ZR Cutter v1.0.0</span>
+  </footer>
+</div>
+
+<!-- Software & FFmpeg Update Modal -->
+<div class="modal-bg" id="updModal">
+  <div class="modal">
+    <div class="modal-head">
+      <span>🔄 Updates</span>
+      <button class="top-btn" onclick="closeUpd()">✕</button>
+    </div>
+    <div class="upd-item">
+      <div><div class="t">ZR Cutter Software</div><div class="s mono">v1.0.0 · GitHub Releases</div></div>
+      <button class="btn" style="padding:6px 12px;font-size:12px" onclick="checkAppUpdate(this)">Check Update</button>
+    </div>
+    <div class="upd-item">
+      <div><div class="t">FFmpeg Engine</div><div class="s mono" id="ffUpdVer">Checking...</div></div>
+      <button class="btn" style="padding:6px 12px;font-size:12px" onclick="runFfmpegUpdate(this)">Update FFmpeg</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const invoke = window.__TAURI__?.core?.invoke;
+const openDialog = window.__TAURI__?.dialog?.open;
+
+const tools=[["Cut / Trim","C"],["Merge","M"],["Convert","V"],["Compress","K"],["Extract Audio","A"],["Crop / Resize","R"],["Speed","S"],["GIF Maker","G"],["Subtitles","T"]];
+const nav=document.getElementById("nav");
+let cur="Cut / Trim";
+let currentFile="";
+let totalDuration=60;
+
+function fmt(p){
+  const s=Math.round(totalDuration*p/100*1000)/1000;
+  const h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=(s%60).toFixed(3);
+  return String(h).padStart(2,"0")+":"+String(m).padStart(2,"0")+":"+x.padStart(6,"0");
+}
+
+function buildArgs(){
+  const input = currentFile || "input.mp4";
+  const ext = fmtSel.value;
+  const out = input.replace(/\.[^/.]+$/, "") + "_zr." + ext;
+  const i = ti.value, o = to.value;
+  const noAud = chkNoAudio.checked;
+  const hw = chkHw.checked;
+
+  if(cur==="Cut / Trim"){
+    const args = ["-ss", i, "-to", o, "-i", input];
+    if(mode.value==="copy"){ args.push("-c", "copy"); }
+    else { args.push("-c:v", hw ? "h264_nvenc" : "libx264", "-crf", "20", "-c:a", "aac"); }
+    if(noAud) args.push("-an");
+    args.push(out);
+    return args;
+  }
+  if(cur==="Convert"){
+    return ["-i", input, "-c:v", hw ? "h264_nvenc" : "libx264", "-crf", "20", "-c:a", "aac", out];
+  }
+  if(cur==="Compress"){
+    return ["-i", input, "-c:v", "libx265", "-crf", "28", "-preset", "fast", "-c:a", "copy", out];
+  }
+  if(cur==="Extract Audio"){
+    const aOut = input.replace(/\.[^/.]+$/, "") + "_audio.mp3";
+    return ["-i", input, "-vn", "-c:a", "libmp3lame", "-q:a", "2", aOut];
+  }
+  if(cur==="Crop / Resize"){
+    return ["-i", input, "-vf", "scale=1280:-2", "-c:a", "copy", out];
+  }
+  if(cur==="Speed"){
+    return ["-i", input, "-filter_complex", "[0:v]setpts=0.5*PTS[v];[0:a]atempo=2[a]", "-map", "[v]", "-map", "[a]", out];
+  }
+  if(cur==="GIF Maker"){
+    const gOut = input.replace(/\.[^/.]+$/, "") + ".gif";
+    return ["-ss", i, "-to", o, "-i", input, "-vf", "fps=15,scale=480:-1:flags=lanczos", gOut];
+  }
+  return ["-i", input, out];
+}
+
+function paint(){
+  let lo=Math.min(+a.value,+b.value),hi=Math.max(+a.value,+b.value);
+  sel.style.left=lo+"%";sel.style.width=(hi-lo)+"%";
+  ti.value=fmt(lo);to.value=fmt(hi);
+  const args = buildArgs();
+  const cmdStr = "ffmpeg " + args.map(x=>x.includes(" ")?`"${x}"`:x).join(" ");
+  cmd.innerHTML = cmdStr.replace(/(ffmpeg)/,"<i>$1</i>").replace(/(\s-[a-z_:]+)/g,"<em>$1</em>");
+  title.textContent=cur;
+  document.querySelectorAll("nav button").forEach(x=>x.classList.toggle("on",x.dataset.n===cur));
+}
+
+tools.forEach(([n,k])=>{
+  const b=document.createElement("button");
+  b.dataset.n=n;
+  b.innerHTML=n+"<small class='mono'>"+k+"</small>";
+  b.onclick=()=>{cur=n;paint()};
+  nav.appendChild(b);
+});
+["a","b","mode","fmtSel","chkNoAudio","chkHw"].forEach(id=>document.getElementById(id).addEventListener("input",paint));
+paint();
+
+async function init(){
+  if(!invoke) return;
+  try{
+    const info = await invoke("check_ffmpeg");
+    if(info.installed){
+      const hwText = info.hw_accel.length ? " · hw: " + info.hw_accel.join(" / ") : "";
+      ffStatus.innerHTML = `<span class="dot"></span>${info.version.split(" ").slice(0,3).join(" ")}${hwText}`;
+      ffUpdVer.textContent = info.version.split(" ").slice(0,3).join(" ");
+    } else {
+      ffStatus.innerHTML = `<span class="dot" style="background:var(--acc)"></span>ffmpeg not found`;
+      ffUpdVer.textContent = "Not installed";
+    }
+  }catch(e){ console.error(e); }
+}
+init();
+
+async function pickFile(){
+  if(!openDialog){ alert("Run inside ZR Cutter desktop app to pick files."); return; }
+  const selected = await openDialog({ multiple: false });
+  if(!selected) return;
+  currentFile = selected;
+  fileName.textContent = selected.split(/[\\/]/).pop();
+  fileMeta.textContent = "Probing...";
+  try{
+    const raw = await invoke("probe_file", { path: selected });
+    const data = JSON.parse(raw);
+    const dur = parseFloat(data.format?.duration || "60");
+    totalDuration = dur;
+    const v = (data.streams||[]).find(s=>s.codec_type==="video");
+    const sizeMb = ((parseInt(data.format?.size||"0",10))/1048576).toFixed(1);
+    fileMeta.textContent = `${v ? v.width+"×"+v.height+" · "+v.codec_name : "Audio"} · ${dur.toFixed(1)}s · ${sizeMb} MB`;
+  }catch(e){
+    fileMeta.textContent = "Loaded";
+  }
+  paint();
+}
+
+async function runJob(){
+  if(!invoke){ alert("Desktop app required to execute ffmpeg."); return; }
+  if(!currentFile){ alert("Please select a file first."); return; }
+  runBtn.disabled = true;
+  runBtn.textContent = "Running...";
+  footStatus.textContent = "Processing...";
+  const args = buildArgs();
+  const jobEl = document.createElement("div");
+  jobEl.className = "job mono";
+  jobEl.innerHTML = `<span>${fileName.textContent} · ${cur}</span><div class="bar"><b style="width:50%"></b></div><span>running</span>`;
+  queueBox.appendChild(jobEl);
+  try{
+    const res = await invoke("run_ffmpeg", { args });
+    logBox.textContent = res.output;
+    jobEl.querySelector("b").style.width = "100%";
+    jobEl.querySelector("span:last-child").textContent = res.success ? "done" : "error";
+    footStatus.textContent = res.success ? "Completed!" : "Failed (check log)";
+  }catch(e){
+    logBox.textContent = String(e);
+    jobEl.querySelector("span:last-child").textContent = "error";
+  }
+  runBtn.disabled = false;
+  runBtn.textContent = "Run job";
+}
+
+function toggleLog(){ logBox.style.display = logBox.style.display==="block" ? "none" : "block"; }
+function copyCmd(){ navigator.clipboard?.writeText(cmd.innerText); }
+function toggleTheme(){
+  const r=document.documentElement;
+  const dark=r.getAttribute("data-theme")==="dark";
+  r.setAttribute("data-theme",dark?"light":"dark");
+  themeBtn.textContent=dark?"☀️ Light":"🌙 Night";
+}
+function openUpd(){ updModal.classList.add("open"); }
+function closeUpd(){ updModal.classList.remove("open"); }
+
+async function checkAppUpdate(btn){
+  btn.textContent="Checking...";
+  try{
+    const res = await fetch("https://api.github.com/repos/golam-mowla/ZR-Cutter/releases/latest");
+    if(res.ok){
+      const data = await res.json();
+      alert(`Latest release: ${data.tag_name} (Current: v1.0.0)`);
+    } else {
+      alert("You are on v1.0.0 (Latest).");
+    }
+  }catch{ alert("Could not reach GitHub."); }
+  btn.textContent="Check Update";
+}
+
+async function runFfmpegUpdate(btn){
+  if(!invoke){ alert("Run inside desktop app."); return; }
+  btn.textContent="Updating...";
+  const res = await invoke("update_ffmpeg");
+  logBox.textContent = res.output;
+  alert(res.success ? "FFmpeg updated!" : "Update finished (check log for details).");
+  btn.textContent="Update FFmpeg";
+  init();
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<title>ZR Cutter – UI Preview</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{
+  --bg:#0e1013;--panel:#161a1f;--panel2:#1c2128;--line:#262d36;--text:#e6e9ee;--mut:#8b95a3;--acc:#ff4d3d;--acc2:#3ddc97;--code:#0a0c0f;
+  box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)
+}
+:root[data-theme="light"]{
+  --bg:#f3f4f6;--panel:#ffffff;--panel2:#f0f2f5;--line:#dde1e7;--text:#15181d;--mut:#667085;--code:#10141a
+}
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--text);font:14px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif;transition:background .15s,color .15s}
+.mono{font-family:ui-monospace,"JetBrains Mono",Consolas,monospace}
+.app{max-width:1100px;margin:16px auto;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--panel);display:grid;grid-template-columns:190px 1fr;grid-template-rows:auto 1fr auto}
+.top{grid-column:1/3;display:flex;align-items:center;gap:10px;padding:8px 14px;border-bottom:1px solid var(--line);background:var(--panel2);flex-wrap:wrap}
+.logo{font-weight:800;letter-spacing:.5px}.logo b{color:var(--acc)}
+.tag{font-size:11px;color:var(--mut);margin-left:auto}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--acc2);display:inline-block;margin-right:5px}
+.top-btn{all:unset;cursor:pointer;font-size:12px;padding:4px 10px;border-radius:6px;background:var(--panel);border:1px solid var(--line);color:var(--text);display:inline-flex;align-items:center;gap:5px}
+.top-btn:hover{border-color:var(--acc)}
+nav{border-right:1px solid var(--line);padding:10px;display:flex;flex-direction:column;gap:2px;background:var(--panel)}
+nav button{all:unset;cursor:pointer;padding:8px 10px;border-radius:8px;color:var(--mut);display:flex;justify-content:space-between}
+nav button:hover{background:var(--panel2);color:var(--text)}
+nav button.on{background:var(--panel2);color:var(--text);box-shadow:inset 3px 0 var(--acc)}
+nav small{opacity:.6}
+main{padding:16px;display:flex;flex-direction:column;gap:14px;min-width:0}
+.drop{border:1.5px dashed var(--line);border-radius:10px;padding:14px;display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.drop .n{font-weight:600}.drop .m{color:var(--mut);font-size:12px}
+.btn{all:unset;cursor:pointer;background:var(--acc);color:#fff;padding:8px 16px;border-radius:8px;font-weight:600;font-size:13px}
+.btn.g{background:var(--panel2);color:var(--text);border:1px solid var(--line)}
+.vid{background:#000;border-radius:10px;aspect-ratio:16/6;display:grid;place-items:center;color:#556;position:relative}
+.vid span{font-size:34px}.vid .tc{position:absolute;right:10px;bottom:8px;color:#9aa;font-size:12px}
+.tl{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:12px}
+.track{position:relative;height:44px;border-radius:6px;background:repeating-linear-gradient(90deg,#2a323c 0 2px,#20262e 2px 14px)}
+:root[data-theme="light"] .track{background:repeating-linear-gradient(90deg,#cbd5e1 0 2px,#e2e8f0 2px 14px)}
+.sel{position:absolute;top:-3px;bottom:-3px;border:2px solid var(--acc);background:#ff4d3d22;border-radius:6px}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin-top:10px;align-items:end}
+label{font-size:11px;color:var(--mut);display:flex;flex-direction:column;gap:3px}
+input,select{background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:6px;padding:6px 8px;font:inherit;width:120px}
+input[type=range]{padding:0;width:100%}
+.sl{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+.opts{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;color:var(--mut)}
+.cmd{background:var(--code);border-radius:10px;padding:10px 12px;color:#d6f5e4;font-size:12.5px;word-break:break-all;display:flex;gap:10px;align-items:start}
+.cmd code{flex:1}.cmd i{color:var(--acc);font-style:normal}.cmd em{color:#7cb7ff;font-style:normal}
+.q{display:flex;flex-direction:column;gap:6px}
+.job{display:grid;grid-template-columns:1fr 90px 50px;gap:10px;align-items:center;font-size:12px}
+.bar{height:6px;background:var(--panel2);border-radius:4px;overflow:hidden}.bar b{display:block;height:100%;background:var(--acc2);transition:width .2s}
+footer{grid-column:1/3;border-top:1px solid var(--line);padding:6px 14px;font-size:11px;color:var(--mut);display:flex;gap:16px;flex-wrap:wrap;background:var(--panel2)}
+h4{margin:0 0 6px;font-size:11px;letter-spacing:1px;text-transform:uppercase;color:var(--mut)}
+
+/* Update Modal */
+.modal-bg{position:fixed;inset:0;background:rgba(0,0,0,.6);display:none;place-items:center;z-index:50}
+.modal-bg.open{display:grid}
+.modal{width:420px;max-width:92vw;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px;display:flex;flex-direction:column;gap:12px}
+.modal-head{display:flex;justify-content:space-between;align-items:center;font-weight:700}
+.upd-item{background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:10px 12px;display:flex;justify-content:space-between;align-items:center;gap:10px}
+.upd-item .t{font-weight:600;font-size:13px}.upd-item .s{font-size:11px;color:var(--mut)}
+
+@media(max-width:700px){
+  .app{grid-template-columns:1fr;margin:0;border-radius:0}
+  .top,footer{grid-column:1}
+  nav{flex-direction:row;overflow-x:auto;border-right:0;border-bottom:1px solid var(--line)}
+  nav button{white-space:nowrap}nav small{display:none}
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="top">
+    <span class="logo">ZR <b>CUTTER</b></span>
+    <span class="tag mono"><span class="dot"></span>ffmpeg 7.1 detected · hw: NVENC / QSV</span>
+    <button class="top-btn" id="themeBtn" onclick="toggleTheme()">🌙 Night</button>
+    <button class="top-btn" onclick="openUpd()">🔄 Updates</button>
+  </div>
+
+  <nav id="nav"></nav>
+
+  <main>
+    <div class="drop">
+      <div><div class="n mono">interview_raw.mp4</div><div class="m mono">1920×1080 · H.264 · 30fps · 00:12:48 · 1.4 GB</div></div>
+      <div style="display:flex;gap:8px"><button class="btn g" onclick="alert('File picker opens in desktop app')">Open file</button><span class="m" style="align-self:center">or drop here</span></div>
+    </div>
+
+    <div class="vid"><span>▶</span><div class="tc mono">00:02:10.000 / 00:12:48.000</div></div>
+
+    <div class="tl" id="tool">
+      <h4 id="title">Cut / Trim</h4>
+      <div class="track"><div class="sel" id="sel"></div></div>
+      <div class="sl">
+        <label>Start <input type="range" id="a" min="0" max="100" value="20"></label>
+        <label>End <input type="range" id="b" min="0" max="100" value="55"></label>
+      </div>
+      <div class="row">
+        <label>In <input class="mono" id="ti" readonly></label>
+        <label>Out <input class="mono" id="to" readonly></label>
+        <label>Mode <select id="mode"><option value="copy">Lossless (stream copy)</option><option value="enc">Re-encode</option></select></label>
+        <label>Format <select id="fmtSel"><option>mp4</option><option>mkv</option><option>mov</option></select></label>
+      </div>
+      <div class="opts" style="margin-top:10px"><span>☑ Keyframe snap</span><span>☐ Remove audio</span><span>☑ Hardware accel</span></div>
+    </div>
+
+    <div>
+      <h4>Live ffmpeg command</h4>
+      <div class="cmd mono"><code id="cmd"></code><button class="btn g" style="padding:4px 10px" onclick="navigator.clipboard&&navigator.clipboard.writeText(document.getElementById('cmd').innerText)">Copy</button></div>
+    </div>
+
+    <div style="display:flex;gap:8px"><button class="btn" onclick="runSim()">Run job</button><button class="btn g">Add to queue</button><button class="btn g">Save preset</button></div>
+
+    <div class="q">
+      <h4>Queue</h4>
+      <div class="job mono"><span>clip_01.mp4 · cut</span><div class="bar"><b style="width:100%"></b></div><span>done</span></div>
+      <div class="job mono"><span>intro.mov · compress</span><div class="bar"><b id="qbar" style="width:62%"></b></div><span id="qp">62%</span></div>
+      <div class="job mono"><span>reel_final.mp4 · convert</span><div class="bar"><b style="width:0"></b></div><span>wait</span></div>
+    </div>
+  </main>
+
+  <footer class="mono"><span>CPU 4%</span><span>RAM 38 MB</span><span>speed 6.2x</span><span>output: ~/ZR-Output</span></footer>
+</div>
+
+<!-- Software & FFmpeg Update Modal -->
+<div class="modal-bg" id="updModal">
+  <div class="modal">
+    <div class="modal-head">
+      <span>🔄 Updates</span>
+      <button class="top-btn" onclick="closeUpd()">✕</button>
+    </div>
+    <div class="upd-item">
+      <div><div class="t">ZR Cutter Software</div><div class="s mono">v1.0.0 · GitHub Releases</div></div>
+      <button class="btn" style="padding:6px 12px;font-size:12px" onclick="simUpd(this,'ZR Cutter is up to date (v1.0.0)')">Check Update</button>
+    </div>
+    <div class="upd-item">
+      <div><div class="t">FFmpeg Engine</div><div class="s mono">v7.1 · BtbN / Gyan.dev</div></div>
+      <button class="btn" style="padding:6px 12px;font-size:12px" onclick="simUpd(this,'FFmpeg updated to latest build!')">Update FFmpeg</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const tools=[["Cut / Trim","C"],["Merge","M"],["Convert","V"],["Compress","K"],["Extract Audio","A"],["Crop / Resize","R"],["Speed","S"],["GIF Maker","G"],["Subtitles","T"],["Batch","B"],["Terminal","`"]];
+const nav=document.getElementById("nav");
+const base={
+"Cut / Trim":()=>cut(),
+"Merge":()=>'ffmpeg -f concat -safe 0 -i list.txt -c copy merged.mp4',
+"Convert":()=>`ffmpeg -i input.mov -c:v libx264 -crf 20 -c:a aac output.${fmtSel.value}`,
+"Compress":()=>`ffmpeg -i input.mp4 -c:v libx265 -crf 28 -preset fast -c:a copy small.${fmtSel.value}`,
+"Extract Audio":()=>'ffmpeg -i input.mp4 -vn -c:a libmp3lame -q:a 2 audio.mp3',
+"Crop / Resize":()=>'ffmpeg -i input.mp4 -vf "crop=1080:1920,scale=1080:1920" vertical.mp4',
+"Speed":()=>'ffmpeg -i input.mp4 -filter_complex "[0:v]setpts=0.5*PTS[v];[0:a]atempo=2[a]" -map "[v]" -map "[a]" fast.mp4',
+"GIF Maker":()=>'ffmpeg -ss 5 -t 3 -i input.mp4 -vf "fps=15,scale=480:-1" out.gif',
+"Subtitles":()=>'ffmpeg -i input.mp4 -vf "subtitles=subs.srt" burned.mp4',
+"Batch":()=>'for f in *.mp4; do ffmpeg -i "$f" -crf 23 "out/$f"; done',
+"Terminal":()=>'ffmpeg -hide_banner -i input.mp4'};
+let cur="Cut / Trim";
+
+function fmt(p){const s=Math.round(768*p/100*1000)/1000,h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=(s%60).toFixed(3);return String(h).padStart(2,"0")+":"+String(m).padStart(2,"0")+":"+x.padStart(6,"0")}
+function cut(){const i=fmt(+a.value),o=fmt(+b.value),c=mode.value==="copy"?"-c copy":"-c:v libx264 -crf 20 -c:a aac";return`ffmpeg -ss ${i} -to ${o} -i interview_raw.mp4 ${c} clip.${fmtSel.value}`}
+function paint(){
+ let lo=Math.min(+a.value,+b.value),hi=Math.max(+a.value,+b.value);
+ sel.style.left=lo+"%";sel.style.width=(hi-lo)+"%";ti.value=fmt(lo);to.value=fmt(hi);
+ let t=base[cur]();
+ cmd.innerHTML=t.replace(/(ffmpeg)/,"<i>$1</i>").replace(/(\s-[a-z:]+)/g,"<em>$1</em>");
+ title.textContent=cur;
+ document.querySelectorAll("nav button").forEach(x=>x.classList.toggle("on",x.dataset.n===cur));
+}
+tools.forEach(([n,k])=>{const b=document.createElement("button");b.dataset.n=n;b.innerHTML=n+"<small class='mono'>"+k+"</small>";b.onclick=()=>{cur=n;paint()};nav.appendChild(b)});
+["a","b","mode","fmtSel"].forEach(id=>document.getElementById(id).addEventListener("input",paint));
+paint();
+
+function toggleTheme(){
+  const r=document.documentElement;
+  const dark=r.getAttribute("data-theme")==="dark";
+  r.setAttribute("data-theme",dark?"light":"dark");
+  document.getElementById("themeBtn").textContent=dark?"☀️ Light":"🌙 Night";
+}
+function openUpd(){document.getElementById("updModal").classList.add("open")}
+function closeUpd(){document.getElementById("updModal").classList.remove("open")}
+function simUpd(btn,msg){const t=btn.textContent;btn.textContent="Checking...";setTimeout(()=>{btn.textContent=t;alert(msg)},500)}
+function runSim(){let p=62;const t=setInterval(()=>{p+=10;if(p>=100){p=100;clearInterval(t);qp.textContent="done"}else{qp.textContent=p+"%"}qbar.style.width=p+"%"},120)}
+</script>
+</body>
+</html>
