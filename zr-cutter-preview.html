@@ -16,7 +16,7 @@
 html{scroll-padding-top:env(safe-area-inset-top,0px)}
 body{margin:0;background:var(--bg);color:var(--text);font:14px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif;transition:background .15s,color .15s}
 .mono{font-family:ui-monospace,"JetBrains Mono",Consolas,monospace}
-.app{max-width:1100px;margin:16px auto;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--panel);display:grid;grid-template-columns:190px 1fr;grid-template-rows:auto 1fr auto}
+.app{width:100%;min-height:100vh;background:var(--panel);display:grid;grid-template-columns:210px 1fr;grid-template-rows:auto 1fr auto}
 .top{grid-column:1/3;display:flex;align-items:center;gap:10px;padding:8px 14px;border-bottom:1px solid var(--line);background:var(--panel2);flex-wrap:wrap}
 .logo{font-weight:800;letter-spacing:.5px}.logo b{color:var(--acc)}
 .tag{font-size:11px;color:var(--mut);margin-left:auto}
@@ -74,7 +74,11 @@ h4{margin:0 0 6px;font-size:11px;letter-spacing:1px;text-transform:uppercase;col
   <div class="top">
     <span class="logo">ZR <b>CUTTER</b></span>
     <span class="tag mono"><span class="dot"></span>ffmpeg 7.1 detected · hw: NVENC / QSV</span>
-    <button class="top-btn" id="themeBtn" onclick="toggleTheme()">🌙 Night</button>
+    <select class="top-btn" id="themeBtn" onchange="setTheme(this.value)" style="width:auto">
+      <option value="dark">🌙 Dark</option>
+      <option value="light">☀️ Light</option>
+      <option value="system">💻 System</option>
+    </select>
     <button class="top-btn" onclick="openUpd()">🔄 Updates</button>
   </div>
 
@@ -141,7 +145,7 @@ h4{margin:0 0 6px;font-size:11px;letter-spacing:1px;text-transform:uppercase;col
 </div>
 
 <script>
-const tools=[["Cut / Trim","C"],["Merge","M"],["Convert","V"],["Compress","K"],["Extract Audio","A"],["Crop / Resize","R"],["Speed","S"],["GIF Maker","G"],["Subtitles","T"],["Batch","B"],["Terminal","`"]];
+const tools=[["✂️ Cut / Trim","C"],["🔗 Merge","M"],["🔄 Convert","V"],["📦 Compress","K"],["🎵 Extract Audio","A"],["📐 Crop / Resize","R"],["⚡ Speed","S"],["🖼️ GIF Maker","G"],["💬 Subtitles","T"],["📚 Batch","B"],["⌨️ Terminal","`"]];
 const nav=document.getElementById("nav");
 const base={
 "Cut / Trim":()=>cut(),
@@ -171,11 +175,14 @@ tools.forEach(([n,k])=>{const b=document.createElement("button");b.dataset.n=n;b
 ["a","b","mode","fmtSel"].forEach(id=>document.getElementById(id).addEventListener("input",paint));
 paint();
 
-function toggleTheme(){
+function setTheme(v){
   const r=document.documentElement;
-  const dark=r.getAttribute("data-theme")==="dark";
-  r.setAttribute("data-theme",dark?"light":"dark");
-  document.getElementById("themeBtn").textContent=dark?"☀️ Light":"🌙 Night";
+  if(v==="system"){
+    const dark=window.matchMedia("(prefers-color-scheme:dark)").matches;
+    r.setAttribute("data-theme",dark?"dark":"light");
+  }else{
+    r.setAttribute("data-theme",v);
+  }
 }
 function openUpd(){document.getElementById("updModal").classList.add("open")}
 function closeUpd(){document.getElementById("updModal").classList.remove("open")}

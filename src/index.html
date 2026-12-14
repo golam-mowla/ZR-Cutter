@@ -13,7 +13,7 @@
 html{scroll-padding-top:env(safe-area-inset-top,0px)}
 body{margin:0;background:var(--bg);color:var(--tx);font:14px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;-webkit-font-smoothing:antialiased}
 .mono,code,.tc{font-family:ui-monospace,Consolas,monospace}
-.app{max-width:1180px;margin:12px auto;border:1px solid var(--ln);border-radius:12px;overflow:hidden;background:var(--p);display:grid;grid-template-columns:176px 1fr 290px;grid-template-rows:auto 1fr auto}
+.app{width:100%;min-height:100vh;background:var(--p);display:grid;grid-template-columns:196px 1fr 300px;grid-template-rows:auto 1fr auto}
 .top{grid-column:1/4;display:flex;align-items:center;gap:10px;padding:8px 14px;background:var(--p2);border-bottom:1px solid var(--ln)}
 .logo{display:flex;align-items:center;gap:8px;font-weight:800;letter-spacing:.5px}.logo b{color:var(--ac)}
 .pill{font-size:11px;color:var(--mu);margin-left:auto}.pill i{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--gr);margin-right:5px}
@@ -104,10 +104,10 @@ const toSrc=p=>TA&&TA.core&&TA.core.convertFileSrc?TA.core.convertFileSrc(p):p;
 const DEF={out:"",tpl:"{name}_{tool}_{date}",exists:"Auto-rename",theme:"Auto",par:1,low:true,hwaccel:"Auto",crf:20,preset:"medium",beep:true,open:false};
 let SET={...DEF};try{SET={...DEF,...JSON.parse(localStorage.getItem("zr")||"{}")}}catch(e){}
 const save=()=>{try{localStorage.setItem("zr",JSON.stringify(SET))}catch(e){}};
-const applyTheme=()=>{document.documentElement.dataset.theme=SET.theme=="Dark"?"dark":SET.theme=="Light"?"light":""};
+const applyTheme=()=>{document.documentElement.dataset.theme=SET.theme=="Dark"?"dark":SET.theme=="Light"?"light":"";const t=$("#thm");if(t)t.textContent=SET.theme=="Dark"?"🌙 Dark":SET.theme=="Light"?"☀️ Light":"💻 Auto"};
 const MEDIA=["mp4","mkv","mov","webm","avi","m4v","ts","mp3","wav","flac","aac","m4a","ogg","opus"];
 const FM={Video:["mp4","mkv","mov","webm","avi"],Audio:["mp3","aac","m4a","wav","flac","opus","ogg"],"GIF / Image":["gif","webp","apng"]};
-const T={cut:["Cut / Trim","C"],merge:["Merge","M"],convert:["Convert","V"],compress:["Compress","K"],audio:["Extract Audio","A"],crop:["Crop / Resize","R"],speed:["Speed","S"],gif:["GIF Maker","G"],subs:["Subtitles","T"],batch:["Batch","B"]};
+const T={cut:["✂️ Cut / Trim","C"],merge:["🔗 Merge","M"],convert:["🔄 Convert","V"],compress:["📦 Compress","K"],audio:["🎵 Extract Audio","A"],crop:["📐 Crop / Resize","R"],speed:["⚡ Speed","S"],gif:["🖼️ GIF Maker","G"],subs:["💬 Subtitles","T"],batch:["📚 Batch","B"]};
 const NOADV=["merge","batch","speed"],RANGE=["cut","audio","gif"];
 let tool="cut",A=0,B=100,cat="Video",SRC="",NAME="",D=768,SZ=1434,FPS=30,HASA=true,MERGE=[],INFO={hw:[]},playSel=false;
 const vid=$("#vid");
@@ -305,7 +305,7 @@ const TB={General:[["Output folder","out","dir"],["File name template","tpl","te
 Performance:[["Parallel jobs","par",["1","2","3"]],["Low CPU priority","low","chk","Keeps the PC smooth while encoding"],["Hardware acceleration","hwaccel",["Auto","NVENC","QSV","AMF","CPU only"],"Used when GPU encoder is ticked in Advanced"]],
 "Encode defaults":[["Default CRF","crf","num","Lower = better quality, bigger file"],["Default speed preset","preset",["ultrafast","fast","medium","slow","veryslow"]]],
 "After finish":[["Play a sound","beep","chk","When all jobs are done"],["Open output folder","open","chk","After the last job succeeds"]],
-FFmpeg:[["Update FFmpeg","","btn","Windows only, uses winget"]]};
+Updates:[["Update FFmpeg","upd2","btn","Windows only, uses winget"],["ZR Cutter Software","updApp","btn","Check & download latest from GitHub (v1.1.0)"]]};
 let tb="General";
 function collect(){$$("[data-s]").forEach(e=>{const k=e.dataset.s,d=DEF[k];SET[k]=e.type=="checkbox"?e.checked:typeof d=="number"?Number(e.value):e.value})}
 function stab(){$("#tabs").innerHTML=Object.keys(TB).map(k=>`<button class="${k==tb?"on":""}" data-t="${k}">${k}</button>`).join("");
@@ -314,17 +314,18 @@ function stab(){$("#tabs").innerHTML=Object.keys(TB).map(k=>`<button class="${k=
   else if(t=="chk")c=`<input type="checkbox" data-s="${k}"${SET[k]?" checked":""}>`;
   else if(t=="num")c=`<input type="number" data-s="${k}" value="${SET[k]}">`;
   else if(t=="dir")c=`<div style="display:flex;gap:6px"><input data-s="${k}" value="${SET[k]}" placeholder="Videos/ZR-Output"><button class="b s" data-br="${k}">Browse</button></div>`;
-  else if(t=="btn")c=`<button class="b s" id="upd2">Update FFmpeg</button>`;
+  else if(t=="btn")c=`<button class="b s" id="${k}">${l}</button>`;
   else c=`<input data-s="${k}" value="${SET[k]}">`;
   return`<div class="rw"><div>${l}${d?`<small>${d}</small>`:""}</div>${c}</div>`}).join("");
  $$("#tabs button").forEach(b=>b.onclick=()=>{collect();tb=b.dataset.t;stab()});
  $$("[data-br]").forEach(b=>b.onclick=async()=>{const p=pick&&await pick({directory:true});if(p)$(`[data-s=${b.dataset.br}]`).value=p});
- const u=$("#upd2");if(u)u.onclick=updFF}
+ const u=$("#upd2");if(u)u.onclick=updFF;const ua=$("#updApp");if(ua)ua.onclick=updApp}
 $("#setb").onclick=()=>{stab();$("#ov").hidden=false};$("#cl").onclick=()=>$("#ov").hidden=true;
 $("#cl2").onclick=()=>{collect();save();applyTheme();$("#ov").hidden=true;render()};
 async function initFF(){if(!invoke){$("#ff").textContent="preview mode (not in desktop app)";return}
  try{const i=await invoke("check_ffmpeg");INFO.hw=i.hw_accel||[];$("#ff").textContent=i.installed?`${i.version.split(" ").slice(0,3).join(" ")} · GPU: ${INFO.hw.join(" / ")||"none found"}`:"ffmpeg not found. Install: winget install Gyan.FFmpeg"}catch(e){$("#ff").textContent="ffmpeg check failed"}}
 async function updFF(){if(!invoke)return alert("Desktop app required.");$("#ff").textContent="Updating ffmpeg…";try{const r=await invoke("update_ffmpeg");alert(r.success?"FFmpeg updated.":"Update failed:\n"+r.output.slice(-400))}catch(e){alert(e)}initFF()}
+async function updApp(){const b=$("#updApp");if(b)b.textContent="Checking...";try{const res=await fetch("https://api.github.com/repos/golam-mowla/ZR-Cutter/releases/latest");if(res.ok){const d=await res.json();const latest=d.tag_name||"v1.1.0";if(latest==="v1.1.0"){alert("You are on the latest version (v1.1.0).")}else{if(confirm(`New version ${latest} available! Open GitHub release page to download?`)){window.open(d.html_url,"_blank")}}}else{alert("Could not check GitHub releases.")}}catch(e){alert("Network error: "+e)}if(b)b.textContent="ZR Cutter Software"}
 applyTheme();render();draw();initFF();
 </script>
 </body>
