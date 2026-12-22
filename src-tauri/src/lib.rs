@@ -368,6 +368,88 @@ async fn update_ffmpeg() -> RunResult {
     }
 }
 
+#[derive(Serialize)]
+pub struct Timeline {
+    thumbs: Option<String>,
+    wave: Option<String>,
+}
+
+/// Renders a thumbnail strip and an audio waveform for the range selector.
+#[tauri::command]
+async fn make_timeline(path: String, duration: f64, video: bool, audio: bool) -> Result<Timeline, String> {
+    use std::hash::{Hash, Hasher};
+    let mut h = std::collections::hash_map::DefaultHasher::new();
+    path.hash(&mut h);
+    if let Ok(m) = std::fs::metadata(&path) {
+        m.len().hash(&mut h);
+        m.modified().ok().hash(&mut h);
+    }
+    let key = h.finish();
+    let tmp = std::env::temp_dir();
+
+    let mut thumbs = None;
+    if video && duration > 0.0 {
+        const N: usize = 10;
+        let out = tmp.join(format!("zr_thumbs_{key:x}.png"));
+        let mut c = cmd("ffmpeg", true);
+        c.args(["-y", "-v", "error", "-nostdin"]);
+        let mut graph = String::new();
+        for i in 0..N {
+            let t = duration * (i as f64 + 0.5) / N as f64;
+            c.args(["-ss", &format!("{t:.3}"), "-i"]).arg(&path);
+            graph.push_str(&format!(
+                "[{i}:v:0]trim=end_frame=1,scale=100:56:force_original_aspect_ratio=increase,crop=100:56,setsar=1[t{i}];"
+            ));
+        }
+        for i in 0..N {
+            graph.push_str(&format!("[t{i}]"));
+        }
+        graph.push_str(&format!("hstack=inputs={N}[o]"));
+        c.args(["-filter_complex", &graph, "-map", "[o]", "-frames:v", "1"]).arg(&out);
+        if out.exists() || matches!(c.output().await, Ok(r) if r.status.success()) {
+            thumbs = Some(out.to_string_lossy().to_string());
+        }
+    }
+
+    let mut wave = None;
+    if audio {
+        let out = tmp.join(format!("zr_wave_{key:x}.png"));
+        let mut c = cmd("ffmpeg", true);
+        c.args(["-y", "-v", "error", "-nostdin", "-i"]).arg(&path);
+        c.args([
+            "-filter_complex",
+            "[0:a:0]aformat=channel_layouts=mono,showwavespic=s=1000x56:colors=white",
+            "-frames:v",
+            "1",
+        ])
+        .arg(&out);
+        if out.exists() || matches!(c.output().await, Ok(r) if r.status.success()) {
+            wave = Some(out.to_string_lossy().to_string());
+        }
+    }
+    Ok(Timeline { thumbs, wave })
+}
+
+fn is_project(path: &str) -> bool {
+    path.to_lowercase().ends_with(".zrproj")
+}
+
+#[tauri::command]
+fn save_project(path: String, data: String) -> Result<(), String> {
+    if !is_project(&path) {
+        return Err("Project files must end with .zrproj".into());
+    }
+    std::fs::write(path, data).map_err(|e| e.to_string())
+}
+
+#[tauri::command]
+fn load_project(path: String) -> Result<String, String> {
+    if !is_project(&path) {
+        return Err("Not a .zrproj file".into());
+    }
+    std::fs::read_to_string(path).map_err(|e| e.to_string())
+}
+
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     tauri::Builder::default()
@@ -383,6 +465,9 @@ pub fn run() {
             write_concat_list,
             open_folder,
             make_proxy,
+            make_timeline,
+            save_project,
+            load_project,
             update_ffmpeg
         ])
         .run(tauri::generate_context!())

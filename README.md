@@ -2,6 +2,20 @@
 
 A fast, lightweight desktop GUI for **ffmpeg** (Tauri + Rust). Cut, merge, convert, compress, extract audio, crop, speed, GIF, subtitles and batch jobs, with a live ffmpeg command bar.
 
+## What is new in v1.3
+- **Extract Subs:** save embedded subtitle tracks as SRT, ASS or VTT.
+- **Transitions** in Merge and Multi Cut.
+- **Undo / Redo** and **project files** (.zrproj).
+- **Timeline** thumbnails and audio waveform.
+
+## What is new in v1.2
+- **Multi Cut:** keep several parts of one video and join them.
+- **Text / Logo:** title text and image watermark.
+- **Add Music:** mix or replace audio with background music.
+- **Color / Fade:** brightness, contrast, saturation, fade in and out.
+- **Save frame:** export the current frame as PNG.
+- Fixed: 21:9 and 4:3 crop, 0.25x speed with audio, filters on a lossless cut.
+
 ## What is new in v1.1
 - **No more freezing.** ffmpeg now runs in a background task. The UI stays smooth, with real progress, speed and ETA, and a working **Cancel** button.
 - **Built-in video player** with Set In / Set Out, play selection, loop, speed, frame step. Formats the player cannot play get an automatic small preview copy.
@@ -28,13 +42,13 @@ npm run tauri build
 
 ## Publish a release on GitHub
 ```
-git tag v1.1.0
-git push origin v1.1.0
+git tag v1.3.0
+git push origin v1.3.0
 ```
 The workflow in `.github/workflows/release.yml` builds the Windows installer and attaches it to a GitHub Release automatically.
 
 ## Keyboard shortcuts
-Tool letters (C, M, V, K, A, R, S, G, T, B) · Space play/pause · I / O set In and Out · , and . step one frame
+Tool letters (C, M, V, K, A, R, S, G, T, B, P, W, U, F, E) · Ctrl+Z / Ctrl+Y undo and redo · Ctrl+S save project · Space play/pause · I / O set In and Out · , and . step one frame
 
 ## Notes
 - Compress target size uses single-pass average bitrate, so the result is close to, not exactly, the target.

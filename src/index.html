@@ -11,7 +11,8 @@
 :root[data-theme="light"]{--bg:#f5f6f8;--p:#ffffff;--p2:#f1f3f5;--ln:#dfe3e8;--tx:#111827;--mu:#4b5563}
 *{box-sizing:border-box}[hidden]{display:none!important}
 html{scroll-padding-top:env(safe-area-inset-top,0px)}
-body{margin:0;background:var(--bg);color:var(--tx);font:14px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;-webkit-font-smoothing:antialiased}
+body{margin:0;background:var(--bg);color:var(--tx);font:14px/1.5 "Inter",system-ui,-apple-system,"Segoe UI",sans-serif;-webkit-font-smoothing:antialiased}
+video{max-height:46vh;width:100%;background:#000;border-radius:10px;object-fit:contain}
 .mono,code,.tc{font-family:ui-monospace,Consolas,monospace}
 .app{width:100%;min-height:100vh;background:var(--p);display:grid;grid-template-columns:196px 1fr 300px;grid-template-rows:auto 1fr auto}
 .top{grid-column:1/4;display:flex;align-items:center;gap:10px;padding:8px 14px;background:var(--p2);border-bottom:1px solid var(--ln)}
@@ -71,7 +72,7 @@ footer{grid-column:1/4;border-top:1px solid var(--ln);padding:6px 14px;font-size
  <div class="top">
   <span class="logo"><svg width="24" height="24" viewBox="0 0 96 96"><rect width="96" height="96" rx="22" fill="#14181d"/><path d="M28 28h40M28 68h40" stroke="#e6e9ee" stroke-width="8" stroke-linecap="round" fill="none"/><path d="M66 28 30 68" stroke="#ff4d3d" stroke-width="8" stroke-linecap="round" fill="none"/></svg>ZR <b>CUTTER</b></span>
   <span class="pill mono"><i></i><span id="ff">checking ffmpeg…</span></span>
-  <button class="b s" id="thm">Theme</button><button class="b s" id="setb">⚙ Settings</button>
+  <button class="b s" id="undo" title="Undo (Ctrl+Z)">↶ Undo</button><button class="b s" id="redo" title="Redo (Ctrl+Y)">↷ Redo</button><button class="b s" id="popen">📂 Project</button><button class="b s" id="psave" title="Ctrl+S">💾 Save</button><button class="b s" id="thm">Theme</button><button class="b s" id="setb">⚙ Settings</button>
  </div>
  <nav id="nav"></nav>
  <main>
@@ -80,6 +81,7 @@ footer{grid-column:1/4;border-top:1px solid var(--ln);padding:6px 14px;font-size
    <video id="vid" controls preload="metadata"></video>
    <div class="pbar">
     <button class="b s" id="si">Set In (I)</button><button class="b s" id="so">Set Out (O)</button><button class="b s" id="ps">▶ Play selection</button>
+    <button class="b s" id="snap">📸 Save frame</button>
     <label class="ck"><input type="checkbox" id="lp"> Loop</label>
     <select id="rate"><option>0.5x</option><option selected>1x</option><option>1.5x</option><option>2x</option></select>
     <span class="l" id="pm">Space play/pause · , . step frame</span>
@@ -94,7 +96,7 @@ footer{grid-column:1/4;border-top:1px solid var(--ln);padding:6px 14px;font-size
   <div class="mrow"><h4 style="margin:0">Queue</h4><span><button class="b s" id="startq">Start held</button> <button class="b s" id="clr">Clear done</button></span></div>
   <div id="q"><div class="empty">No jobs yet. Jobs run in the background, so the app never freezes.</div></div>
  </aside>
- <footer class="mono"><span id="stat">Ready</span><span id="outp"></span><span>ZR Cutter v1.1.0</span></footer>
+ <footer class="mono"><span id="stat">Ready</span><span id="outp"></span><span>ZR Cutter v1.3.0</span></footer>
 </div>
 <div class="ov" id="ov" hidden><div class="dlg"><div class="tabs" id="tabs"></div><div class="bd"><div id="sbd" style="display:flex;flex-direction:column;gap:12px"></div><div style="display:flex;gap:8px;justify-content:flex-end"><button class="b" id="cl">Close</button><button class="b r" id="cl2">Save</button></div></div></div></div>
 <script>
@@ -107,9 +109,9 @@ const save=()=>{try{localStorage.setItem("zr",JSON.stringify(SET))}catch(e){}};
 const applyTheme=()=>{document.documentElement.dataset.theme=SET.theme=="Dark"?"dark":SET.theme=="Light"?"light":"";const t=$("#thm");if(t)t.textContent=SET.theme=="Dark"?"🌙 Dark":SET.theme=="Light"?"☀️ Light":"💻 Auto"};
 const MEDIA=["mp4","mkv","mov","webm","avi","m4v","ts","mp3","wav","flac","aac","m4a","ogg","opus"];
 const FM={Video:["mp4","mkv","mov","webm","avi"],Audio:["mp3","aac","m4a","wav","flac","opus","ogg"],"GIF / Image":["gif","webp","apng"]};
-const T={cut:["✂️ Cut / Trim","C"],merge:["🔗 Merge","M"],convert:["🔄 Convert","V"],compress:["📦 Compress","K"],audio:["🎵 Extract Audio","A"],crop:["📐 Crop / Resize","R"],speed:["⚡ Speed","S"],gif:["🖼️ GIF Maker","G"],subs:["💬 Subtitles","T"],batch:["📚 Batch","B"]};
-const NOADV=["merge","batch","speed"],RANGE=["cut","audio","gif"];
-let tool="cut",A=0,B=100,cat="Video",SRC="",NAME="",D=768,SZ=1434,FPS=30,HASA=true,MERGE=[],INFO={hw:[]},playSel=false;
+const T={cut:["✂️ Cut / Trim","C"],merge:["🔗 Merge","M"],convert:["🔄 Convert","V"],compress:["📦 Compress","K"],audio:["🎵 Extract Audio","A"],crop:["📐 Crop / Resize","R"],speed:["⚡ Speed","S"],gif:["🖼️ GIF Maker","G"],subs:["💬 Subtitles","T"],batch:["📚 Batch","B"],split:["🪓 Multi Cut","P"],text:["🔤 Text / Logo","W"],music:["🎶 Add Music","U"],color:["🎨 Color / Fade","F"],extract:["📝 Extract Subs","E"]};
+const NOADV=["merge","batch","speed","split","text","music","color","extract"],RANGE=["cut","audio","gif"];
+let tool="cut",A=0,B=100,cat="Video",SRC="",NAME="",D=768,SZ=1434,FPS=30,HASA=true,HASV=true,MERGE=[],SEG=[],SUBS=[],META={},VALS={},INFO={hw:[]},playSel=false;
 const vid=$("#vid");
 const S=(k,l,o,v)=>`<label>${l}<select data-k="${k}">${o.map(x=>`<option${x==v?" selected":""}>${x}</option>`).join("")}</select></label>`;
 const N=(k,l,v)=>`<label>${l}<input data-k="${k}" type="number" value="${v}"></label>`;
@@ -134,9 +136,28 @@ function adv(){return`<details><summary>Advanced · filters, audio, metadata</su
 const out=(c,v)=>S("fmt","Output format",FM[c],v||FM[c][0]);
 const PL={"WhatsApp (16 MB)":[16,720],"Discord (10 MB)":[10,720],"Email (25 MB)":[25,720],"Web preview (8 MB)":[8,480],"Telegram (50 MB)":[50,1080],"Discord Nitro (50 MB)":[50,1080]};
 const BP={"YouTube 1080p":{ext:"mp4",a:`-vf "scale=-2:'min(ih,1080)'" -c:v libx264 -crf 20 -pix_fmt yuv420p -c:a aac -b:a 192k`},"Reels 1080×1920":{ext:"mp4",a:`-vf "crop=ih*9/16:ih,scale=1080:1920" -c:v libx264 -crf 20 -pix_fmt yuv420p -c:a aac -b:a 192k`},"Small file (H.265)":{ext:"mp4",a:"-c:v libx265 -crf 28 -preset medium -pix_fmt yuv420p -c:a aac -b:a 128k"},"Audio MP3":{ext:"mp3",a:"-vn -c:a libmp3lame -b:a 192k"}};
+const br=(k,l,ph,id)=>`<label>${l}<div style="display:flex;gap:6px"><input data-k="${k}" placeholder="${ph}"><button class="b s" id="${id}">Browse</button></div></label>`;
+const segList=()=>SEG.length?SEG.map(([a,b],i)=>`<span class="mrow">${i+1} · ${ft(a)} → ${ft(b)} <b style="cursor:pointer" data-rs="${i}">✕</b></span>`).join(""):'<span>No parts yet. Set In and Out, then press Add part.</span>';
+const POS={"Bottom":["(W-w)/2","H-h-40"],"Top":["(W-w)/2","40"],"Center":["(W-w)/2","(H-h)/2"],"Top left":["30","30"],"Top right":["W-w-30","30"],"Bottom left":["30","H-h-30"],"Bottom right":["W-w-30","H-h-30"]};
+const TR={"None":"","Crossfade":"fade","Dissolve":"dissolve","Fade to black":"fadeblack","Wipe left":"wipeleft","Slide left":"slideleft"};
+const trUI=()=>S("tr","Transition",Object.keys(TR),"None")+N("td","Transition (sec)",0.5);
+const trLen=(s,d)=>Math.max(.05,Math.min(+s.td||.5,Math.min(...d)/2));
+const total=(s,d)=>d.reduce((a,b)=>a+b,0)-(TR[s.tr]?(d.length-1)*trLen(s,d):0);
+function xchain(s,d,ha){const t=trLen(s,d),g=[];let v="v0",a="a0",len=d[0];
+ for(let i=1;i<d.length;i++){const nv=i==d.length-1?"v":"xv"+i,na=i==d.length-1?"a":"xa"+i;
+  g.push(`[${v}][v${i}]xfade=transition=${TR[s.tr]}:duration=${t.toFixed(3)}:offset=${(len-t).toFixed(3)}[${nv}]`);
+  if(ha)g.push(`[${a}][a${i}]acrossfade=d=${t.toFixed(3)}[${na}]`);v=nv;a=na;len+=d[i]-t}
+ return g.join(";")}
+const subExt=()=>SUBS.map((x,i)=>`${i+1} · ${x.lang} · ${x.codec}`);
+const IMGSUB=/pgs|dvd_sub|dvb_sub|xsub/i;
 const P={
+extract:()=>SUBS.length?R(S("st","Subtitle track",["All tracks",...subExt()],"All tracks")+S("fmt","Save as",["srt","ass","vtt"],"srt"))+`<div class="l" style="margin-top:6px">Picture-based subtitles (PGS, DVD) cannot be saved as text.</div>`:`<div class="l">${SRC?"This file has no embedded subtitle track. Subtitles burned into the picture cannot be extracted here.":"Open a video to see its subtitle tracks."}</div>`,
+split:()=>rangeUI()+`<button class="b s" id="adds" style="margin-top:8px">+ Add part</button><div class="chips" id="segs" style="flex-direction:column">${segList()}</div>`+R(trUI()+out("Video"))+`<div class="l" style="margin-top:6px">Parts are joined in list order into one video (re-encoded, frame accurate).</div>`,
+text:()=>R(X("tx","Text","","My channel name")+S("tp","Text position",Object.keys(POS),"Bottom")+N("ts","Text size",48)+S("tc","Color",["white","yellow","red","black"],"white")+C("tb","Dark box behind text",1)+br("ff","Font file","Default: Arial","ffb"))+R(br("lg","Logo / watermark image","logo.png","lgb")+S("lp","Logo position",Object.keys(POS),"Top right")+N("lw","Logo width px",160)+out("Video")),
+music:()=>R(br("mf","Music file","song.mp3","mfb")+G("mm","Original audio",["Mix","Replace"],"Mix")+N("mv","Music volume %",25)+N("ov","Original volume %",100)+out("Video"))+`<div class="l" style="margin-top:6px">Video is copied without re-encoding, so this is fast. Short music repeats.</div>`,
+color:()=>R(N("br","Brightness (-100 to 100)",0)+N("co","Contrast (%)",100)+N("sa","Saturation (%)",100)+N("fi","Fade in (sec)",0)+N("fo","Fade out (sec)",0)+out("Video")),
 cut:()=>rangeUI()+R(G("mode","Mode",["Lossless (copy)","Re-encode"],"Lossless (copy)")+out("Video")+C("na","Remove audio",0)),
-merge:()=>`<div class="chips" style="flex-direction:column">${MERGE.length?MERGE.map((f,i)=>`<span class="mrow">${i+1} · ${f.split(/[\\/]/).pop()} <b style="cursor:pointer" data-rm="${i}">✕</b></span>`).join(""):'<span>No files yet</span>'}</div><button class="b s" id="addm" style="margin-top:8px">+ Add files</button>`+R(G("mode","Mode",["Lossless concat","Re-encode"],"Lossless concat")+out("Video"))+`<div class="l" style="margin-top:6px">Lossless concat needs files with the same codec and size.</div>`,
+merge:()=>`<div class="chips" style="flex-direction:column">${MERGE.length?MERGE.map((f,i)=>`<span class="mrow">${i+1} · ${f.split(/[\\/]/).pop()} <b style="cursor:pointer" data-rm="${i}">✕</b></span>`).join(""):'<span>No files yet</span>'}</div><button class="b s" id="addm" style="margin-top:8px">+ Add files</button>`+R(G("mode","Mode",["Lossless concat","Re-encode"],"Lossless concat")+trUI()+out("Video"))+`<div class="l" style="margin-top:6px">Lossless concat needs files with the same codec and size. A transition always re-encodes and fits every clip to the first one.</div>`,
 convert:()=>G("cat","Convert to",Object.keys(FM),cat)+(cat=="Video"?R(out("Video")+S("vc","Video codec",["H.264","H.265","AV1","VP9","ProRes"],"H.264")+N("crf","Quality (CRF)",SET.crf)+S("res","Resolution",["Original","2160p","1080p","720p","480p"],"Original")+S("fps","Frame rate",["Original","120","60","30","24"],"Original")+S("ac","Audio codec",["AAC","Opus","Copy","None"],"AAC")):cat=="Audio"?R(out("Audio")+S("ab","Bitrate",["64k","96k","128k","192k","256k","320k"],"192k")+S("sr","Sample rate",["Original","8000","16000","22050","44100","48000","96000"],"Original")+S("ch","Channels",["Original","Stereo","Mono"],"Original")):R(out("GIF / Image")+N("gf","FPS",15)+N("gw","Width px",480))),
 compress:()=>`<div class="l">Source: <b class="mono">${SRC?NAME+" · "+SZ+" MB":"no file open"}</b> → compress to:</div>`+G("cm","Compress by",["Target size","Quality (CRF)","Platform preset"],"Target size",
  `<div data-m="Target size">${R(N("mb","Target size (MB)",Math.max(1,Math.round(SZ/4)))+`<div class="chips">${[10,16,25,50,100,250].map(v=>`<span style="cursor:pointer" data-mb="${v}">${v} MB</span>`).join("")}</div>`)}</div>
@@ -167,7 +188,33 @@ function build(o={}){
  let x="",cx=false;
  if(s.res&&H[s.res])vf.push(`scale=-2:'min(ih,${H[s.res]})'`);
  if(s.fps&&s.fps!="Original")a.push("-r "+s.fps);
- if(tool=="cut"){x=`${ss}-i ${I}${tt} `+(s.mode=="Re-encode"?`${enc("H.264",{crf:SET.crf},SET.preset,hwOn,f)} ${acod}`:"-c copy")+(s.na?" -an":"")}
+ if(tool=="cut"){const filt=(s.rot&&s.rot!="None")||(s.flip&&s.flip!="None")||s.dn||s.sh||s.di||s.ln;x=`${ss}-i ${I}${tt} `+(s.mode=="Re-encode"||filt?`${enc("H.264",{crf:SET.crf},SET.preset,hwOn,f)} ${acod}`:"-c copy")+(s.na?" -an":"")}
+ else if(["split","text","music","color"].includes(tool)){
+  const venc=enc("H.264",{crf:SET.crf},SET.preset,false,f),head=`ffmpeg -i ${I}`,num=(v,d)=>v===""||isNaN(+v)?d:+v;
+  if(tool=="split"){const L=SEG.length?SEG:[[A/100*D,B/100*D]];
+   const g=L.map(([a,b],i)=>`[0:v]trim=start=${a.toFixed(3)}:end=${b.toFixed(3)},setpts=PTS-STARTPTS[v${i}]`+(HASA?`;[0:a]atrim=start=${a.toFixed(3)}:end=${b.toFixed(3)},asetpts=PTS-STARTPTS[a${i}]`:"")).join(";");
+   const x2=TR[s.tr]&&L.length>1,c=x2?xchain(s,L.map(([a,b])=>b-a),HASA):L.map((_,i)=>`[v${i}]`+(HASA?`[a${i}]`:"")).join("")+`concat=n=${L.length}:v=1:a=${HASA?1:0}[v]`+(HASA?"[a]":"");
+   return`${head} -filter_complex "${x2?g.replace(/,setpts=PTS-STARTPTS/g,`,setpts=PTS-STARTPTS,fps=${FPS},settb=AVTB`):g};${c}" -map "[v]" ${HASA?`-map "[a]" ${acod} `:""}${venc} ${O}`}
+  if(tool=="text"){
+   const clean=(s.tx||"").replace(/["'\\]/g,m=>m=="'"?"’":"").replace(/:/g,"\\:");
+   const font=escP(s.ff||"C:/Windows/Fonts/arial.ttf"),[px,py]=POS[s.tp];
+   const dt=clean?`drawtext=fontfile='${font}':text='${clean}':expansion=none:fontsize=${num(s.ts,48)}:fontcolor=${s.tc}:x=${px.replace(/W/g,"w").replace(/-w/,"-text_w")}:y=${py.replace(/H/g,"h").replace(/-h/,"-text_h")}`+(s.tb?":box=1:boxcolor=black@0.5:boxborderw=12":""):"";
+   if(s.lg){const[lx,ly]=POS[s.lp];
+    return`${head} -i "${s.lg}" -filter_complex "[1:v]scale=${num(s.lw,160)}:-1[wm];[0:v][wm]overlay=${lx}:${ly}${dt?","+dt:""}[v]" -map "[v]" -map 0:a? ${venc} -c:a ${f=="webm"?"libopus":"aac"} ${O}`}
+   return`${head} ${dt?`-vf "${dt}" `:""}${venc} -c:a ${f=="webm"?"libopus":"aac"} ${O}`}
+  if(tool=="music"){const mv=Math.max(0,num(s.mv,25))/100,ov=Math.max(0,num(s.ov,100))/100,mix=s.mm=="Mix"&&HASA;
+   const g=mix?`[0:a]volume=${ov}[x];[1:a]volume=${mv}[y];[x][y]amix=inputs=2:duration=first:normalize=0[a]`:`[1:a]volume=${mv}[a]`;
+   return`${head} -stream_loop -1 -i "${s.mf||"music.mp3"}" -filter_complex "${g}" -map 0:v:0 -map "[a]" -c:v copy ${acod} -t ${D.toFixed(3)} ${O}`}
+  const b=num(s.br,0)/100,co=num(s.co,100)/100,sa=num(s.sa,100)/100,fi=Math.max(0,num(s.fi,0)),fo=Math.max(0,num(s.fo,0)),v2=[],a2=[];
+  if(b||co!=1||sa!=1)v2.push(`eq=brightness=${b}:contrast=${co}:saturation=${sa}`);
+  if(fi){v2.push(`fade=t=in:st=0:d=${fi}`);a2.push(`afade=t=in:st=0:d=${fi}`)}
+  if(fo){const at=Math.max(0,D-fo).toFixed(3);v2.push(`fade=t=out:st=${at}:d=${fo}`);a2.push(`afade=t=out:st=${at}:d=${fo}`)}
+  return`${head}${v2.length?` -vf "${v2.join(",")}"`:""}${HASA&&a2.length?` -af "${a2.join(",")}"`:""} ${venc} ${HASA&&a2.length?acod:"-c:a copy"} ${O}`}
+ else if(tool=="extract"){const i=Math.max(0,subExt().indexOf(s.st));return`ffmpeg -i ${I} -map 0:s:${i} ${O}`}
+ else if(tool=="merge"&&TR[s.tr]&&MERGE.length>1){
+  const m=MERGE.map(x=>META[x]||{d:5,a:true,w:1920,h:1080,fps:30}),d=m.map(x=>x.d),W=m[0].w-m[0].w%2,H0=m[0].h-m[0].h%2,fr=m[0].fps,ha=m.some(x=>x.a);
+  const g=m.map((x,i)=>`[${i}:v:0]scale=${W}:${H0}:force_original_aspect_ratio=decrease,pad=${W}:${H0}:(ow-iw)/2:(oh-ih)/2,setsar=1,fps=${fr},format=yuv420p,settb=AVTB[v${i}]`+(ha?";"+(x.a?`[${i}:a:0]aresample=48000,aformat=channel_layouts=stereo,apad,atrim=duration=${x.d.toFixed(3)}[a${i}]`:`anullsrc=r=48000:cl=stereo,atrim=duration=${x.d.toFixed(3)}[a${i}]`):"")).join(";");
+  return`ffmpeg ${MERGE.map(x=>`-i "${x}"`).join(" ")} -filter_complex "${g};${xchain(s,d,ha)}" -map "[v]" ${ha?`-map "[a]" ${acod} `:""}${enc("H.264",{crf:SET.crf},SET.preset,false,f)} ${O}`}
  else if(tool=="merge"){return`ffmpeg -f concat -safe 0 -i ${o.list?`"${o.list}"`:"list.txt"} `+(s.mode=="Re-encode"?`${enc("H.264",{crf:SET.crf},SET.preset,false,f)} ${acod}`:"-c copy")+` ${O}`}
  else if(tool=="convert"){
   if(cat=="Video"){x=`-i ${I} ${enc(s.vc,{crf:s.crf},SET.preset,hwOn,f)} `+(s.ac=="None"?"-an":s.ac=="Copy"?"-c:a copy":s.ac=="Opus"||f=="webm"?"-c:a libopus":"-c:a aac")}
@@ -179,10 +226,10 @@ function build(o={}){
   const rate=s.cm=="Quality (CRF)"?{crf:+s.q}:{kbps:Math.max(100,Math.round(size*8192/D-abk))};
   x=`-i ${I} ${enc(s.cd,rate,s.pr,hwOn,f)} `+(s.ab=="Copy"?"-c:a copy":`${acod} -b:a ${s.ab}`)}
  else if(tool=="audio"){x=`${ss}-i ${I}${tt} ${aud(s,f,af)}`}
- else if(tool=="crop"){const W={"9:16":[1080,1920],"1:1":[1080,1080],"4:5":[1080,1350],"16:9":[1920,1080]}[s.ar],cr={"9:16":"crop=ih*9/16:ih","1:1":"crop=ih:ih","4:5":"crop=ih*4/5:ih","16:9":"crop=iw:iw*9/16"}[s.ar];
+ else if(tool=="crop"){const W={"9:16":[1080,1920],"1:1":[1080,1080],"4:5":[1080,1350],"16:9":[1920,1080],"21:9":[2520,1080],"4:3":[1440,1080]}[s.ar],cr={"9:16":"crop=ih*9/16:ih","1:1":"crop=ih:ih","4:5":"crop=ih*4/5:ih","16:9":"crop=iw:iw*9/16","21:9":"crop=iw:iw*9/21","4:3":"crop=ih*4/3:ih"}[s.ar];
   if(s.fit=="Blur pad"){cx=true;x=`-i ${I} -filter_complex "[0:v]split[a][b];[a]scale=${W[0]}:${W[1]}:force_original_aspect_ratio=increase,crop=${W[0]}:${W[1]},boxblur=25[bg];[b]scale=${W[0]}:${W[1]}:force_original_aspect_ratio=decrease[fg];[bg][fg]overlay=(W-w)/2:(H-h)/2" -c:v libx264 -crf 20 -pix_fmt yuv420p -c:a copy`}
   else{vf.push(`${cr},scale=${W[0]}:${W[1]}`);x=`-i ${I} -c:v libx264 -crf 20 -pix_fmt yuv420p -c:a copy`}}
- else if(tool=="speed"){const sp=s.sp;return HASA?`ffmpeg -i ${I} -filter_complex "[0:v]setpts=PTS/${sp}[v];[0:a]${sp=="4"?"atempo=2,atempo=2":"atempo="+sp}[a]" -map "[v]" -map "[a]" ${O}`:`ffmpeg -i ${I} -filter:v "setpts=PTS/${sp}" -an ${O}`}
+ else if(tool=="speed"){const sp=s.sp;return HASA?`ffmpeg -i ${I} -filter_complex "[0:v]setpts=PTS/${sp}[v];[0:a]${sp=="4"?"atempo=2,atempo=2":sp=="0.25"?"atempo=0.5,atempo=0.5":"atempo="+sp}[a]" -map "[v]" -map "[a]" ${O}`:`ffmpeg -i ${I} -filter:v "setpts=PTS/${sp}" -an ${O}`}
  else if(tool=="gif"){vf.push(`fps=${s.gf},scale=${s.gw}:-1:flags=lanczos,split[a][b];[a]palettegen[p];[b][p]paletteuse=dither=${s.dt}`);x=`${ss}-i ${I}${tt} -an`;a.push(s.lp=="Once"?"-loop -1":"-loop 0")}
  else if(tool=="subs"){const al={Bottom:2,Top:6,Middle:10}[s.pos],sf=s.sf||"subs.srt";
   if(s.sm=="Burn in"){vf.push(`subtitles='${escP(sf)}':force_style='FontSize=${s.fs},Alignment=${al}'`);x=`-i ${I} -c:a copy`}
@@ -207,19 +254,27 @@ function tick(){const ph=$("#ph");if(ph){ph.style.display=SRC?"":"none";ph.style
 function paint(){if(!$("#rng"))return;const lo=Math.min(A,B),hi=Math.max(A,B);A=lo;B=hi;
  $("#d1").style.width=lo+"%";$("#d2").style.width=(100-hi)+"%";$("#sb").style.cssText=`left:${lo}%;width:${hi-lo}%`;$("#ha").style.left=lo+"%";$("#hb").style.left=hi+"%";
  $("#ti").value=fm(lo);$("#to").value=fm(hi);$("#du").textContent="Length "+ft(D*(hi-lo)/100).slice(0,8);tick()}
-function bindRange(){if(!$("#rng"))return;
+let TL={};
+async function timeline(p,d,v,a){try{const r=await invoke("make_timeline",{path:p,duration:d,video:v,audio:a});if(p!==SRC)return;TL=r;showTL()}catch(e){}}
+function showTL(){const r=$("#rng");if(!r)return;r.querySelectorAll("img").forEach(x=>x.remove());
+ [[TL.wave,"bottom:0;height:45%;opacity:.85"],[TL.thumbs,"top:0;height:100%"]].forEach(([f,css])=>{if(!f)return;const i=new Image();i.src=toSrc(f);i.draggable=false;i.style.cssText="position:absolute;left:0;width:100%;pointer-events:none;"+css;r.prepend(i)})}
+function bindRange(){if(!$("#rng"))return;showTL();
  const mv=w=>e=>{const r=$("#rng").getBoundingClientRect(),p=Math.max(0,Math.min(100,(e.clientX-r.left)/r.width*100));w=="a"?A=p:B=p;paint();upd()};
  ["a","b"].forEach(w=>$("#h"+w).addEventListener("pointerdown",e=>{e.preventDefault();e.stopPropagation();const m=mv(w),u=()=>{removeEventListener("pointermove",m);removeEventListener("pointerup",u)};addEventListener("pointermove",m);addEventListener("pointerup",u)}));
  $("#rng").addEventListener("pointerdown",e=>{if(!SRC)return;const r=$("#rng").getBoundingClientRect();vid.currentTime=Math.max(0,Math.min(D,(e.clientX-r.left)/r.width*D))});
  $("#ti").onchange=e=>{const p=pm(e.target.value);if(p!=null)A=p;paint();upd()};$("#to").onchange=e=>{const p=pm(e.target.value);if(p!=null)B=p;paint();upd()};
  $$("[data-n]").forEach(b=>b.onclick=()=>{const w=b.dataset.n[0],d=parseFloat(b.dataset.n.slice(1))/D*100;w=="a"?A=Math.max(0,A+d):B=Math.min(100,B+d);paint();upd()});paint()}
-function render(){$("#title").textContent=T[tool][0];$("#panel").innerHTML=P[tool]()+(NOADV.includes(tool)?"":adv());bindRange();upd();$("#outp").textContent="Out: "+(SET.out||"Videos/ZR-Output");$$("#nav button").forEach(b=>b.classList.toggle("on",b.dataset.t==tool))}
+function render(){$("#title").textContent=T[tool][0];$("#panel").innerHTML=P[tool]()+(NOADV.includes(tool)?"":adv());bindRange();restore();upd();$("#outp").textContent="Out: "+(SET.out||"Videos/ZR-Output");$$("#nav button").forEach(b=>b.classList.toggle("on",b.dataset.t==tool))}
 Object.entries(T).forEach(([k,[n,c]])=>{const b=document.createElement("button");b.dataset.t=k;b.innerHTML=n+"<small class='mono'>"+c+"</small>";b.onclick=()=>{tool=k;render()};$("#nav").appendChild(b)});
 $("#panel").addEventListener("input",upd);$("#panel").addEventListener("change",upd);
 $("#panel").addEventListener("click",async e=>{const t=e.target,b=t.closest(".seg button");
  if(b){const g=b.parentNode;g.dataset.v=b.dataset.v;if(g.dataset.k=="cat"){cat=b.dataset.v;render();return}$$("button",g).forEach(x=>x.classList.toggle("on",x==b));upd();return}
  if(t.dataset.mb){$("[data-k=mb]").value=t.dataset.mb;upd()}
  if(t.dataset.rm!==undefined){MERGE.splice(+t.dataset.rm,1);render()}
+ if(t.id=="adds"){if(!SRC){alert("Open a file first.");return}if(B-A>0){SEG.push([D*A/100,D*B/100]);$("#segs").innerHTML=segList();upd()}}
+ if(t.dataset.rs!==undefined){SEG.splice(+t.dataset.rs,1);$("#segs").innerHTML=segList();upd()}
+ const FP={ffb:["ff",["ttf","otf","ttc"]],lgb:["lg",["png","jpg","jpeg","webp"]],mfb:["mf",["mp3","wav","m4a","aac","flac","ogg","opus"]]}[t.id];
+ if(FP&&pick){const r=await pick({filters:[{name:"Files",extensions:FP[1]}]});if(r){$(`[data-k=${FP[0]}]`).value=r;upd()}}
  if(t.id=="addm"&&pick){const r=await pick({multiple:true,filters:[{name:"Media",extensions:MEDIA}]});if(r){MERGE.push(...[].concat(r));render()}}
  if(t.id=="sfb"&&pick){const r=await pick({filters:[{name:"Subtitles",extensions:["srt","ass","vtt"]}]});if(r){$("[data-k=sf]").value=r;upd()}}
  if(t.id=="bro"&&pick){const r=await pick({directory:true});if(r){$("[data-k=bf]").value=r;upd()}}});
@@ -234,14 +289,14 @@ $("#si").onclick=()=>{if(SRC){A=cur();paint();upd()}};$("#so").onclick=()=>{if(S
 $("#ps").onclick=()=>{if(!SRC)return;vid.currentTime=A/100*D;playSel=true;vid.play()};
 vid.addEventListener("pause",()=>{if(vid.currentTime<B/100*D-.05)playSel=false});
 async function openFile(p){
- SRC=p;NAME=p.split(/[\\/]/).pop();$("#fn").textContent=NAME;A=0;B=100;delete vid.dataset.proxy;
+ SRC=p;NAME=p.split(/[\\/]/).pop();$("#fn").textContent=NAME;A=0;B=100;SEG=[];SUBS=[];HASV=false;TL={};delete VALS.compress;delete VALS.extract;HIST=[];HI=-1;delete vid.dataset.proxy;
  try{const j=JSON.parse(await invoke("probe_file",{path:p})),vs=j.streams.find(x=>x.codec_type=="video"),as=j.streams.find(x=>x.codec_type=="audio");
-  D=parseFloat(j.format.duration)||D;SZ=Math.max(1,Math.round(j.format.size/1048576));HASA=!!as;
+  D=parseFloat(j.format.duration)||D;SZ=Math.max(1,Math.round(j.format.size/1048576));HASA=!!as;HASV=!!vs;SUBS=j.streams.filter(x=>x.codec_type=="subtitle").map(x=>({codec:x.codec_name||"unknown",lang:String((x.tags&&x.tags.language)||"und").replace(/[^\w-]/g,"")}));timeline(p,D,HASV,HASA);
   if(vs&&vs.r_frame_rate){const[n,d]=vs.r_frame_rate.split("/").map(Number);FPS=d?n/d:30;FPS=Math.round(FPS*100)/100||30}
   $("#fc").innerHTML=[vs&&`${vs.width}×${vs.height}`,vs&&vs.codec_name.toUpperCase(),vs&&FPS+" fps",as?`${as.codec_name.toUpperCase()} ${as.channels}ch`:"no audio",ft(D).slice(0,8),SZ+" MB"].filter(Boolean).map(t=>`<span>${t}</span>`).join("");
   $("#pl").hidden=!vs&&!as;vid.muted=false;vid.volume=1;vid.src=toSrc(p);const ac=as?.codec_name||"";pmsg(/eac3|ac3|dts|truehd|mlp/i.test(ac)?`Preview audio muted (browser doesn't decode ${ac.toUpperCase()}); output will have full audio.`:"Space play/pause · , . step frame · I / O set In and Out")}
  catch(e){$("#fc").innerHTML=`<span>Could not read this file: ${String(e).slice(0,120)}</span>`}
- render()}
+ render();commit()}
 async function openDlg(){if(!pick){alert("Open this in the ZR Cutter desktop app.");return}const r=await pick({multiple:false,filters:[{name:"Media",extensions:MEDIA}]});if(!r)return;if(tool=="merge"){MERGE.push(r);render()}else openFile(r)}
 $("#open").onclick=openDlg;
 if(listen)listen("tauri://drag-drop",e=>{const ps=(e.payload&&e.payload.paths)||[];if(!ps.length)return;if(tool=="merge"){MERGE.push(...ps);render()}else openFile(ps[0])});
@@ -282,12 +337,29 @@ async function enqueue(held){
   }else{
    if(tool=="merge"&&MERGE.length<2){alert("Add at least 2 files to merge.");return}
    if(tool!="merge"&&!SRC){alert("Open a file first.");return}
+   if(["split","text","music","color"].includes(tool)){
+    if(!HASV){alert("This tool needs a video file.");return}
+    if(tool=="music"&&!s.mf){alert("Choose a music file first.");return}
+    if(tool=="text"&&!s.tx&&!s.lg){alert("Type some text or choose a logo.");return}}
+   if(tool=="extract"){
+    if(!SUBS.length){alert("No embedded subtitle track found.");return}
+    const all=subExt(),ids=s.st=="All tracks"?all.map((_,i)=>i):[all.indexOf(s.st)];let skip=0;
+    for(const i of ids){if(IMGSUB.test(SUBS[i].codec)){skip++;continue}
+     const o=await mk(fill(stemName(),`sub${i+1}-${SUBS[i].lang}`),s.fmt);
+     add({name:NAME,tool:"Subtitle "+(i+1),args:["-i",SRC,"-map",`0:s:${i}`,o],dur:D,out:o,cmd:`ffmpeg -i "${SRC}" -map 0:s:${i} "${o}"`},held)}
+    if(skip)alert(skip+" picture-based track(s) skipped.");draw();if(!held)pump();return}
+   if(tool=="merge"&&TR[s.tr]){for(const p of MERGE){const j=JSON.parse(await invoke("probe_file",{path:p})),v=j.streams.find(x=>x.codec_type=="video");
+    if(!v){alert("Transitions need video files.");return}
+    const[n,d]=(v.r_frame_rate||"30/1").split("/").map(Number);
+    META[p]={d:parseFloat(j.format.duration),a:j.streams.some(x=>x.codec_type=="audio"),w:v.width,h:v.height,fps:Math.round(n/d*100)/100||30}}}
    const f=s.fmt||"mp4",o=await mk(fill(tool=="merge"?"merged":stemName(),T[tool][0].toLowerCase().replace(/\W+/g,"-")),f);
    const list=tool=="merge"?await invoke("write_concat_list",{files:MERGE}):null,cmd=build({out:o,list});
-   const dur=tool=="merge"?0:tool=="speed"?D/parseFloat(s.sp):RANGE.includes(tool)?D*(B-A)/100:D;
+   const dur=tool=="merge"?(TR[s.tr]?total(s,MERGE.map(p=>META[p].d)):0):tool=="split"&&SEG.length?total(s,SEG.map(([a,b])=>b-a)):tool=="split"?D*(B-A)/100:tool=="speed"?D/parseFloat(s.sp):RANGE.includes(tool)?D*(B-A)/100:D;
    add({name:tool=="merge"?"merged":NAME,tool:T[tool][0],args:tok(cmd).slice(1),dur,out:o,cmd},held)}
   draw();if(!held)pump()}
  catch(e){alert("Could not start: "+e)}}
+$("#snap").onclick=async()=>{if(!invoke||!SRC||!HASV)return;try{const t=vid.currentTime,o=await mk(fill(stemName(),"frame"),"png");
+ add({name:NAME,tool:"Frame",args:["-ss",t.toFixed(3),"-i",SRC,"-frames:v","1","-update","1",o],dur:0,out:o,cmd:`ffmpeg -ss ${t.toFixed(3)} -i "${SRC}" -frames:v 1 "${o}"`},false);draw();pump()}catch(e){alert("Could not save frame: "+e)}};
 $("#run").onclick=()=>enqueue(false);$("#addq").onclick=()=>enqueue(true);
 $("#startq").onclick=()=>{jobs.forEach(j=>{if(j.status=="held")j.status="queued"});draw();pump()};
 $("#clr").onclick=()=>{jobs=jobs.filter(j=>["running","queued","held"].includes(j.status));draw()};
@@ -300,12 +372,35 @@ addEventListener("keydown",e=>{const t=e.target;if(["INPUT","SELECT","TEXTAREA"]
  if(k==" "){e.preventDefault();vid.paused?vid.play():vid.pause()}
  else if(k=="i"){A=cur();paint();upd()}else if(k=="o"){B=cur();paint();upd()}
  else if(k==","||k=="."){vid.pause();vid.currentTime=Math.max(0,vid.currentTime+(k==","?-1:1)/FPS)}});
+/* values, undo / redo, project */
+function restore(){const v=VALS[tool];if(!v)return;$$("#panel [data-k]").forEach(e=>{const k=e.dataset.k;if(!(k in v)||k=="cat")return;
+ if(e.classList.contains("seg")){e.dataset.v=v[k];$$("button",e).forEach(b=>b.classList.toggle("on",b.dataset.v==v[k]))}else if(e.type=="checkbox")e.checked=v[k];else e.value=v[k]})}
+let HIST=[],HI=-1;
+const state=()=>({tool,cat,A,B,SEG,MERGE,VALS});
+const key=x=>JSON.stringify({...x,tool:0});
+function commit(){const n=JSON.parse(JSON.stringify(state()));if(HI>=0&&key(HIST[HI])==key(n))return;HIST=HIST.slice(0,HI+1);HIST.push(n);if(HIST.length>100)HIST.shift();HI=HIST.length-1}
+function load(x){const n=JSON.parse(JSON.stringify(x));({tool,cat,A,B,SEG,MERGE,VALS}=n);render()}
+function step(d){commit();const n=HI+d;if(n<0||n>=HIST.length)return;HI=n;load(HIST[HI])}
+const keep=()=>{VALS[tool]=st()};
+["input","change"].forEach(ev=>$("#panel").addEventListener(ev,keep));
+$("#panel").addEventListener("click",e=>{if(e.target.closest(".seg button,[data-mb]"))keep()});
+["click","change","pointerup","keyup"].forEach(ev=>addEventListener(ev,e=>{if(e.target.closest&&e.target.closest("#undo,#redo,#popen,#psave"))return;if(e.ctrlKey||e.metaKey||["Control","Meta","Shift"].includes(e.key))return;setTimeout(commit,0)}));
+$("#undo").onclick=()=>step(-1);$("#redo").onclick=()=>step(1);
+addEventListener("keydown",e=>{if(!(e.ctrlKey||e.metaKey))return;const k=e.key.toLowerCase(),typing=["INPUT","TEXTAREA"].includes(e.target.tagName);
+ if(k=="s"){e.preventDefault();saveProj()}else if(!typing&&(k=="z"||k=="y")){e.preventDefault();step(k=="y"||e.shiftKey?1:-1)}});
+const PF=[{name:"ZR Cutter project",extensions:["zrproj"]}];
+async function saveProj(){if(!invoke)return alert("Desktop app required.");try{const p=await TA.dialog.save({defaultPath:stemName()+".zrproj",filters:PF});if(!p)return;
+ await invoke("save_project",{path:p,data:JSON.stringify({app:"zr-cutter",src:SRC,...state()},null,1)});$("#stat").textContent="Project saved"}catch(e){alert("Could not save: "+e)}}
+async function openProj(){if(!invoke)return alert("Desktop app required.");try{const p=await pick({filters:PF});if(!p)return;const x=JSON.parse(await invoke("load_project",{path:p}));
+ if(x.app!="zr-cutter"||!T[x.tool])throw"Not a ZR Cutter project";
+ if(x.src)await openFile(x.src);load({tool:x.tool,cat:x.cat,A:x.A,B:x.B,SEG:x.SEG||[],MERGE:x.MERGE||[],VALS:x.VALS||{}});HIST=[];HI=-1;commit()}catch(e){alert("Could not open project: "+e)}}
+$("#psave").onclick=saveProj;$("#popen").onclick=openProj;
 /* settings */
 const TB={General:[["Output folder","out","dir"],["File name template","tpl","text","Use {name}, {tool}, {date}"],["If file exists","exists",["Auto-rename","Overwrite"]],["Theme","theme",["Auto","Dark","Light"]]],
 Performance:[["Parallel jobs","par",["1","2","3"]],["Low CPU priority","low","chk","Keeps the PC smooth while encoding"],["Hardware acceleration","hwaccel",["Auto","NVENC","QSV","AMF","CPU only"],"Used when GPU encoder is ticked in Advanced"]],
 "Encode defaults":[["Default CRF","crf","num","Lower = better quality, bigger file"],["Default speed preset","preset",["ultrafast","fast","medium","slow","veryslow"]]],
 "After finish":[["Play a sound","beep","chk","When all jobs are done"],["Open output folder","open","chk","After the last job succeeds"]],
-Updates:[["Update FFmpeg","upd2","btn","Windows only, uses winget"],["ZR Cutter Software","updApp","btn","Check & download latest from GitHub (v1.1.0)"]]};
+Updates:[["Update FFmpeg","upd2","btn","Windows only, uses winget"],["ZR Cutter Software","updApp","btn","Check & download latest from GitHub (v1.3.0)"]]};
 let tb="General";
 function collect(){$$("[data-s]").forEach(e=>{const k=e.dataset.s,d=DEF[k];SET[k]=e.type=="checkbox"?e.checked:typeof d=="number"?Number(e.value):e.value})}
 function stab(){$("#tabs").innerHTML=Object.keys(TB).map(k=>`<button class="${k==tb?"on":""}" data-t="${k}">${k}</button>`).join("");
@@ -325,8 +420,8 @@ $("#cl2").onclick=()=>{collect();save();applyTheme();$("#ov").hidden=true;render
 async function initFF(){if(!invoke){$("#ff").textContent="preview mode (not in desktop app)";return}
  try{const i=await invoke("check_ffmpeg");INFO.hw=i.hw_accel||[];$("#ff").textContent=i.installed?`${i.version.split(" ").slice(0,3).join(" ")} · GPU: ${INFO.hw.join(" / ")||"none found"}`:"ffmpeg not found. Install: winget install Gyan.FFmpeg"}catch(e){$("#ff").textContent="ffmpeg check failed"}}
 async function updFF(){if(!invoke)return alert("Desktop app required.");$("#ff").textContent="Updating ffmpeg…";try{const r=await invoke("update_ffmpeg");alert(r.success?"FFmpeg updated.":"Update failed:\n"+r.output.slice(-400))}catch(e){alert(e)}initFF()}
-async function updApp(){const b=$("#updApp");if(b)b.textContent="Checking...";try{const res=await fetch("https://api.github.com/repos/golam-mowla/ZR-Cutter/releases/latest");if(res.ok){const d=await res.json();const latest=d.tag_name||"v1.1.0";if(latest==="v1.1.0"){alert("You are on the latest version (v1.1.0).")}else{if(confirm(`New version ${latest} available! Open GitHub release page to download?`)){window.open(d.html_url,"_blank")}}}else{alert("Could not check GitHub releases.")}}catch(e){alert("Network error: "+e)}if(b)b.textContent="ZR Cutter Software"}
-applyTheme();render();draw();initFF();
+async function updApp(){const b=$("#updApp");if(b)b.textContent="Checking...";try{const res=await fetch("https://api.github.com/repos/golam-mowla/ZR-Cutter/releases/latest");if(res.ok){const d=await res.json();const latest=d.tag_name||"v1.3.0";if(latest==="v1.3.0"){alert("You are on the latest version (v1.3.0).")}else{if(confirm(`New version ${latest} available! Open GitHub release page to download?`)){window.open(d.html_url,"_blank")}}}else{alert("Could not check GitHub releases.")}}catch(e){alert("Network error: "+e)}if(b)b.textContent="ZR Cutter Software"}
+applyTheme();render();commit();draw();initFF();
 </script>
 </body>
 </html>
