@@ -96,7 +96,7 @@ footer{grid-column:1/4;border-top:1px solid var(--ln);padding:6px 14px;font-size
   <div class="mrow"><h4 style="margin:0">Queue</h4><span><button class="b s" id="startq">Start held</button> <button class="b s" id="clr">Clear done</button></span></div>
   <div id="q"><div class="empty">No jobs yet. Jobs run in the background, so the app never freezes.</div></div>
  </aside>
- <footer class="mono"><span id="stat">Ready</span><span id="outp"></span><span>ZR Cutter v1.5.0</span></footer>
+ <footer class="mono"><span id="stat">Ready</span><span id="outp"></span><span>ZR Cutter v1.6.0</span></footer>
 </div>
 <div class="ov" id="ov" hidden><div class="dlg"><div class="tabs" id="tabs"></div><div class="bd"><div id="sbd" style="display:flex;flex-direction:column;gap:12px"></div><div style="display:flex;gap:8px;justify-content:flex-end"><button class="b" id="cl">Close</button><button class="b r" id="cl2">Save</button></div></div></div></div>
 <script>
@@ -400,7 +400,7 @@ const TB={General:[["Output folder","out","dir"],["File name template","tpl","te
 Performance:[["Parallel jobs","par",["1","2","3"]],["Low CPU priority","low","chk","Keeps the PC smooth while encoding"],["Hardware acceleration","hwaccel",["Auto","NVENC","QSV","AMF","CPU only"],"Used when GPU encoder is ticked in Advanced"]],
 "Encode defaults":[["Default CRF","crf","num","Lower = better quality, bigger file"],["Default speed preset","preset",["ultrafast","fast","medium","slow","veryslow"]]],
 "After finish":[["Play a sound","beep","chk","When all jobs are done"],["Open output folder","open","chk","After the last job succeeds"]],
-Updates:[["Update FFmpeg","upd2","btn","Windows only, uses winget"],["ZR Cutter Software","updApp","btn","Check & download latest from GitHub (v1.5.0)"]]};
+Updates:[["Update FFmpeg","upd2","btn","Windows only, uses winget"],["ZR Cutter Software","updApp","btn","Check & download latest from GitHub (v1.6.0)"]]};
 let tb="General";
 function collect(){$$("[data-s]").forEach(e=>{const k=e.dataset.s,d=DEF[k];SET[k]=e.type=="checkbox"?e.checked:typeof d=="number"?Number(e.value):e.value})}
 function stab(){$("#tabs").innerHTML=Object.keys(TB).map(k=>`<button class="${k==tb?"on":""}" data-t="${k}">${k}</button>`).join("");
@@ -421,7 +421,7 @@ async function initFF(){if(!invoke){$("#ff").textContent="preview mode (not in d
  try{const i=await invoke("check_ffmpeg");INFO.hw=i.hw_accel||[];$("#ff").textContent=i.installed?`${i.version.split(" ").slice(0,3).join(" ")} · GPU: ${INFO.hw.join(" / ")||"none found"}`:"ffmpeg not found. Install: winget install Gyan.FFmpeg"}catch(e){$("#ff").textContent="ffmpeg check failed"}}
 async function updFF(){if(!invoke)return alert("Desktop app required.");$("#ff").textContent="Updating ffmpeg…";try{const r=await invoke("update_ffmpeg");alert(r.success?"FFmpeg updated.":"Update failed:\n"+r.output.slice(-400))}catch(e){alert(e)}initFF()}
 function isNewer(a,b){const pa=a.replace(/^v/,"").split(".").map(Number),pb=b.replace(/^v/,"").split(".").map(Number);for(let i=0;i<3;i++){if((pa[i]||0)>(pb[i]||0))return true;if((pa[i]||0)<(pb[i]||0))return false}return false}
-async function updApp(silent=false){const b=$("#updApp");if(b&&!silent)b.textContent="Checking...";try{if(invoke){const r=await invoke("check_app_update");if(r.success&&r.output.includes("|")){const[latest,exeUrl,htmlUrl]=r.output.split("|");if(!isNewer(latest,"v1.5.0")){if(!silent)alert("You are on the latest version (v1.5.0).")}else{if(confirm(`New update ${latest} is available! Do you want to download and install it now?`)){if(exeUrl){$("#stat").textContent=`Downloading ${latest}...`;const ir=await invoke("install_app_update",{url:exeUrl});if(!ir.success)alert("Download failed: "+ir.output)}else{window.open(htmlUrl,"_blank")}}}}else if(!silent){alert("Could not check GitHub releases.")}}else if(!silent){alert("Desktop app required.")}}catch(e){if(!silent)alert("Network error: "+e)}if(b&&!silent)b.textContent="ZR Cutter Software"}
+async function updApp(silent=false){const b=$("#updApp");if(b&&!silent)b.textContent="Checking...";try{if(invoke){const r=await invoke("check_app_update");if(r.success&&r.output.includes("|")){const[latest,exeUrl,htmlUrl]=r.output.split("|");if(!isNewer(latest,"v1.6.0")){if(!silent)alert("You are on the latest version (v1.6.0).")}else{if(confirm(`New update ${latest} is available! Do you want to download and install it now?`)){if(exeUrl){$("#stat").textContent=`Downloading ${latest}...`;const ir=await invoke("install_app_update",{url:exeUrl});if(!ir.success)alert("Download failed: "+ir.output)}else{window.open(htmlUrl,"_blank")}}}}else if(!silent){alert("Could not check GitHub releases.")}}else if(!silent){alert("Desktop app required.")}}catch(e){if(!silent)alert("Network error: "+e)}if(b&&!silent)b.textContent="ZR Cutter Software"}
 setTimeout(()=>updApp(true),1500);
 applyTheme();render();commit();draw();initFF();
 </script>
