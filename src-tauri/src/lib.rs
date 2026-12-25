@@ -360,11 +360,39 @@ async fn update_ffmpeg() -> RunResult {
         .output()
         .await;
     match res {
-        Ok(o) => RunResult {
-            success: o.status.success(),
+        Ok(o) if o.status.success() => RunResult {
+            success: true,
             output: format!("{}\n{}", String::from_utf8_lossy(&o.stdout), String::from_utf8_lossy(&o.stderr)),
         },
+        Ok(_) => {
+            let inst = cmd("winget", false)
+                .args(["install", "Gyan.FFmpeg", "--accept-source-agreements", "--accept-package-agreements"])
+                .output()
+                .await;
+            match inst {
+                Ok(o) => RunResult {
+                    success: o.status.success(),
+                    output: format!("{}\n{}", String::from_utf8_lossy(&o.stdout), String::from_utf8_lossy(&o.stderr)),
+                },
+                Err(e) => RunResult { success: false, output: format!("winget not available: {e}") },
+            }
+        }
         Err(e) => RunResult { success: false, output: format!("winget not available: {e}") },
+    }
+}
+
+#[tauri::command]
+async fn check_app_update() -> RunResult {
+    let res = cmd("powershell", false)
+        .args(["-NoProfile", "-Command", "$r = Invoke-RestMethod -Uri 'https://api.github.com/repos/golam-mowla/ZR-Cutter/releases/latest' -Headers @{'User-Agent'='ZR-Cutter'}; \"$($r.tag_name)|$($r.html_url)\""])
+        .output()
+        .await;
+    match res {
+        Ok(o) => RunResult {
+            success: o.status.success(),
+            output: String::from_utf8_lossy(&o.stdout).trim().to_string(),
+        },
+        Err(e) => RunResult { success: false, output: format!("Failed: {e}") },
     }
 }
 
@@ -468,7 +496,8 @@ pub fn run() {
             make_timeline,
             save_project,
             load_project,
-            update_ffmpeg
+            update_ffmpeg,
+            check_app_update
         ])
         .run(tauri::generate_context!())
         .expect("error while running ZR Cutter");
