@@ -384,13 +384,32 @@ async fn update_ffmpeg() -> RunResult {
 #[tauri::command]
 async fn check_app_update() -> RunResult {
     let res = cmd("powershell", false)
-        .args(["-NoProfile", "-Command", "$r = Invoke-RestMethod -Uri 'https://api.github.com/repos/golam-mowla/ZR-Cutter/releases/latest' -Headers @{'User-Agent'='ZR-Cutter'}; \"$($r.tag_name)|$($r.html_url)\""])
+        .args(["-NoProfile", "-Command", "$r = Invoke-RestMethod -Uri 'https://api.github.com/repos/golam-mowla/ZR-Cutter/releases/latest' -Headers @{'User-Agent'='ZR-Cutter'}; $exe = ($r.assets | Where-Object { $_.name -like '*-setup.exe' } | Select-Object -First 1).browser_download_url; \"$($r.tag_name)|$exe|$($r.html_url)\""])
         .output()
         .await;
     match res {
         Ok(o) => RunResult {
             success: o.status.success(),
             output: String::from_utf8_lossy(&o.stdout).trim().to_string(),
+        },
+        Err(e) => RunResult { success: false, output: format!("Failed: {e}") },
+    }
+}
+
+#[tauri::command]
+async fn install_app_update(url: String) -> RunResult {
+    let script = format!(
+        "$out = Join-Path $env:TEMP 'ZR-Cutter-setup.exe'; Invoke-WebRequest -Uri '{}' -OutFile $out -UseBasicParsing; Start-Process $out",
+        url.replace('\'', "''")
+    );
+    let res = cmd("powershell", false)
+        .args(["-NoProfile", "-Command", &script])
+        .output()
+        .await;
+    match res {
+        Ok(o) => RunResult {
+            success: o.status.success(),
+            output: String::from_utf8_lossy(&o.stderr).trim().to_string(),
         },
         Err(e) => RunResult { success: false, output: format!("Failed: {e}") },
     }
@@ -497,7 +516,8 @@ pub fn run() {
             save_project,
             load_project,
             update_ffmpeg,
-            check_app_update
+            check_app_update,
+            install_app_update
         ])
         .run(tauri::generate_context!())
         .expect("error while running ZR Cutter");
