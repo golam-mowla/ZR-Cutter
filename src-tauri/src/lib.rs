@@ -364,6 +364,10 @@ async fn update_ffmpeg() -> RunResult {
             success: true,
             output: format!("{}\n{}", String::from_utf8_lossy(&o.stdout), String::from_utf8_lossy(&o.stderr)),
         },
+        Ok(o) if {
+            let t = String::from_utf8_lossy(&o.stdout);
+            t.contains("No available upgrade") || t.contains("No newer package")
+        } => RunResult { success: true, output: "Already up to date.".into() },
         Ok(_) => {
             let inst = cmd("winget", false)
                 .args(["install", "Gyan.FFmpeg", "--accept-source-agreements", "--accept-package-agreements"])
@@ -384,7 +388,7 @@ async fn update_ffmpeg() -> RunResult {
 #[tauri::command]
 async fn check_app_update() -> RunResult {
     let res = cmd("powershell", false)
-        .args(["-NoProfile", "-Command", "$r = Invoke-RestMethod -Uri 'https://api.github.com/repos/golam-mowla/ZR-Cutter/releases/latest' -Headers @{'User-Agent'='ZR-Cutter'}; $exe = ($r.assets | Where-Object { $_.name -like '*-setup.exe' } | Select-Object -First 1).browser_download_url; \"$($r.tag_name)|$exe|$($r.html_url)\""])
+        .args(["-NoProfile", "-Command", "$ErrorActionPreference='Stop'; $r = Invoke-RestMethod -Uri 'https://api.github.com/repos/golam-mowla/ZR-Cutter/releases/latest' -Headers @{'User-Agent'='ZR-Cutter'}; $exe = ($r.assets | Where-Object { $_.name -like '*-setup.exe' } | Select-Object -First 1).browser_download_url; \"$($r.tag_name)|$exe|$($r.html_url)\""])
         .output()
         .await;
     match res {
@@ -397,9 +401,9 @@ async fn check_app_update() -> RunResult {
 }
 
 #[tauri::command]
-async fn install_app_update(url: String) -> RunResult {
+async fn install_app_update(app: AppHandle, url: String) -> RunResult {
     let script = format!(
-        "$out = Join-Path $env:TEMP 'ZR-Cutter-setup.exe'; Invoke-WebRequest -Uri '{}' -OutFile $out -UseBasicParsing; Start-Process $out",
+        "$ErrorActionPreference='Stop'; $ProgressPreference='SilentlyContinue'; $out = Join-Path $env:TEMP 'ZR-Cutter-setup.exe'; Invoke-WebRequest -Uri '{}' -OutFile $out -UseBasicParsing; Start-Process $out",
         url.replace('\'', "''")
     );
     let res = cmd("powershell", false)
@@ -407,10 +411,16 @@ async fn install_app_update(url: String) -> RunResult {
         .output()
         .await;
     match res {
-        Ok(o) => RunResult {
-            success: o.status.success(),
-            output: String::from_utf8_lossy(&o.stderr).trim().to_string(),
-        },
+        Ok(o) => {
+            // Close the app so the installer can replace its files.
+            if o.status.success() {
+                app.exit(0);
+            }
+            RunResult {
+                success: o.status.success(),
+                output: String::from_utf8_lossy(&o.stderr).trim().to_string(),
+            }
+        }
         Err(e) => RunResult { success: false, output: format!("Failed: {e}") },
     }
 }

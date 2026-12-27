@@ -5,83 +5,100 @@
 <title>ZR Cutter</title>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <style>
-
-:root{--bg:#0e1013;--p:#161a1f;--p2:#1c2128;--ln:#262d36;--tx:#edf0f5;--mu:#9ca3af;--ac:#ff4d3d;--gr:#3ddc97;--cd:#0a0c0f;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
-@media (prefers-color-scheme:light){:root:not([data-theme="dark"]){--bg:#f5f6f8;--p:#ffffff;--p2:#f1f3f5;--ln:#dfe3e8;--tx:#111827;--mu:#4b5563}}
-:root[data-theme="light"]{--bg:#f5f6f8;--p:#ffffff;--p2:#f1f3f5;--ln:#dfe3e8;--tx:#111827;--mu:#4b5563}
+@font-face{font-family:Inter;font-weight:400;src:url(fonts/inter-latin-400-normal.woff2)}
+@font-face{font-family:Inter;font-weight:500;src:url(fonts/inter-latin-500-normal.woff2)}
+@font-face{font-family:Inter;font-weight:600;src:url(fonts/inter-latin-600-normal.woff2)}
+@font-face{font-family:SS4;font-weight:400;src:url(fonts/source-serif-4-latin-400-normal.woff2)}
+@font-face{font-family:SS4;font-weight:500;src:url(fonts/source-serif-4-latin-500-normal.woff2)}
+:root{--bg:#fff;--p:#fff;--p2:#f6f6f7;--ln:#e4e4e7;--tx:#18181b;--mu:#6b6b73;--ac:#18181b;--red:#ef4b3f;--gr:#1f9d6b;color-scheme:light}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#1c1c1f;--p:#26262a;--p2:#151517;--ln:#38383e;--tx:#f4f4f5;--mu:#a1a1aa;--ac:#f4f4f5;--gr:#3ddc97;color-scheme:dark}}
+:root[data-theme=dark]{--bg:#1c1c1f;--p:#26262a;--p2:#151517;--ln:#38383e;--tx:#f4f4f5;--mu:#a1a1aa;--ac:#f4f4f5;--gr:#3ddc97;color-scheme:dark}
 *{box-sizing:border-box}[hidden]{display:none!important}
-html{scroll-padding-top:env(safe-area-inset-top,0px)}
-body{margin:0;background:var(--bg);color:var(--tx);font:14px/1.5 "Inter",system-ui,-apple-system,"Segoe UI",sans-serif;-webkit-font-smoothing:antialiased}
-video{max-height:46vh;width:100%;background:#000;border-radius:10px;object-fit:contain}
-.mono,code,.tc{font-family:ui-monospace,Consolas,monospace}
-.app{width:100%;min-height:100vh;background:var(--p);display:grid;grid-template-columns:196px 1fr 300px;grid-template-rows:auto 1fr auto}
-.top{grid-column:1/4;display:flex;align-items:center;gap:10px;padding:8px 14px;background:var(--p2);border-bottom:1px solid var(--ln)}
-.logo{display:flex;align-items:center;gap:8px;font-weight:800;letter-spacing:.5px}.logo b{color:var(--ac)}
-.pill{font-size:11px;color:var(--mu);margin-left:auto}.pill i{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--gr);margin-right:5px}
-.b{all:unset;cursor:pointer;padding:6px 12px;border-radius:7px;background:var(--p);border:1px solid var(--ln);font-weight:600}
-.b:hover{border-color:var(--ac)}.b.r{background:var(--ac);border-color:var(--ac);color:#fff}.b.s{padding:3px 8px;font-size:12px}
-nav{border-right:1px solid var(--ln);padding:8px;display:flex;flex-direction:column;gap:1px}
-nav button{all:unset;cursor:pointer;padding:7px 9px;border-radius:7px;color:var(--mu);display:flex;justify-content:space-between}
-nav button:hover,nav button.on{background:var(--p2);color:var(--tx)}nav button.on{box-shadow:inset 3px 0 var(--ac)}nav small{opacity:.55}
-main{padding:14px;display:flex;flex-direction:column;gap:12px;min-width:0}
-aside{border-left:1px solid var(--ln);padding:14px;display:flex;flex-direction:column;gap:10px;background:var(--p);min-width:0;overflow:hidden}
-h4{margin:0 0 6px;font-size:11.5px;font-weight:600;letter-spacing:.8px;text-transform:uppercase;color:var(--mu)}
-.card{background:var(--p2);border:1px solid var(--ln);border-radius:10px;padding:12px}
-.file{display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap;border:1.5px dashed var(--ln);border-radius:10px;padding:10px 12px}
-.chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:4px}.chips span{background:var(--p2);border:1px solid var(--ln);border-radius:5px;padding:2px 8px;font-size:12px;color:var(--mu)}
-label,.gc{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--mu);font-weight:500}
-.l{font-size:12px;color:var(--mu)}
-input,select{background:var(--p);color:var(--tx);border:1px solid var(--ln);border-radius:6px;padding:6px 8px;font:inherit;min-width:0;width:100%}
-input[type=checkbox]{width:auto}input[type=range]{padding:0}
-.gr{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-top:10px;align-items:end}
-.ck{flex-direction:row;align-items:center;gap:6px;font-size:12px;color:var(--tx)}
-.seg{display:flex;border:1px solid var(--ln);border-radius:7px;overflow:hidden;background:var(--p)}
-.seg button{all:unset;cursor:pointer;flex:1;text-align:center;padding:6px 8px;font-size:12px;color:var(--mu);white-space:nowrap}
-.seg button.on{background:var(--ac);color:#fff}
-.rng{position:relative;height:56px;border-radius:8px;overflow:hidden;background:repeating-linear-gradient(90deg,#2b333d 0 46px,#232a33 46px 92px);margin-top:6px;touch-action:none;user-select:none}
-.dim{position:absolute;top:0;bottom:0;background:#000a}.selb{position:absolute;top:0;bottom:0;border-top:3px solid var(--ac);border-bottom:3px solid var(--ac)}
-.h{position:absolute;top:0;bottom:0;width:14px;background:var(--ac);cursor:ew-resize;display:grid;place-items:center;color:#fff;font-size:9px}
-.h.a{border-radius:7px 0 0 7px;margin-left:-14px}.h.b{border-radius:0 7px 7px 0}.ph{position:absolute;top:0;bottom:0;width:2px;background:#fff;left:38%}
-.rul{display:flex;justify-content:space-between;font-size:10px;color:var(--mu);margin-top:3px}
-.tcs{display:grid;grid-template-columns:1fr auto 1fr auto;gap:8px;align-items:end;margin-top:8px}
-.tcs .mid{font-size:12px;color:var(--ac);text-align:center;padding-bottom:7px}
-.nud{display:flex;gap:3px;margin-top:3px}.nud button{all:unset;cursor:pointer;flex:1;text-align:center;font-size:10px;border:1px solid var(--ln);border-radius:4px;padding:2px;color:var(--mu)}
-details{margin-top:12px;border-top:1px solid var(--ln);padding-top:8px}summary{cursor:pointer;font-weight:600;font-size:12px}
-.est{margin-top:10px;padding:8px 10px;border-radius:8px;background:var(--p);border:1px solid var(--ln);font-size:12px}.est b{color:var(--gr)}
-.cmd{background:var(--cd);border-radius:10px;padding:10px 12px;color:#d6f5e4;font-size:12px;word-break:break-all;display:flex;gap:10px;align-items:start}.cmd code{flex:1}.cmd i{color:var(--ac);font-style:normal}.cmd em{color:#7cb7ff;font-style:normal}
-.job{border:1px solid var(--ln);border-radius:8px;padding:9px;background:var(--p2);font-size:12.5px;min-width:0;overflow:hidden}.job .t{display:flex;justify-content:space-between;gap:8px;align-items:flex-start}.job .t>*:first-child{min-width:0;overflow-wrap:anywhere;word-break:break-word;line-height:1.35}
-.bar{height:5px;background:var(--p);border-radius:3px;overflow:hidden;margin:5px 0}.bar b{display:block;height:100%;background:var(--gr)}.job small{color:var(--mu)}
-footer{grid-column:1/4;border-top:1px solid var(--ln);padding:6px 14px;font-size:11px;color:var(--mu);display:flex;gap:16px;flex-wrap:wrap;background:var(--p2)}
-.ov{position:fixed;inset:0;background:#000a;display:grid;place-items:center;padding:16px;z-index:9}
-.dlg{background:var(--p);border:1px solid var(--ln);border-radius:12px;width:min(640px,100%);max-height:88vh;display:grid;grid-template-columns:140px 1fr;overflow:hidden}
-.dlg .tabs{background:var(--p2);padding:10px;display:flex;flex-direction:column;gap:2px;border-right:1px solid var(--ln)}
-.dlg .tabs button{all:unset;cursor:pointer;padding:7px 9px;border-radius:7px;color:var(--mu)}.dlg .tabs button.on{background:var(--p);color:var(--tx)}
-.dlg .bd{padding:16px;overflow:auto;display:flex;flex-direction:column;gap:12px}
-.rw{display:grid;grid-template-columns:1fr 190px;gap:10px;align-items:center}.rw small{display:block;color:var(--mu);font-size:11px}
-@media(max-width:900px){.app{grid-template-columns:1fr;margin:0;border-radius:0}.top,footer{grid-column:1}nav{flex-direction:row;overflow-x:auto;border:0;border-bottom:1px solid var(--ln)}nav button{white-space:nowrap}nav small{display:none}aside{border:0;border-top:1px solid var(--ln)}.dlg{grid-template-columns:1fr}.dlg .tabs{flex-direction:row;overflow-x:auto}}
-
-#vid{width:100%;max-height:300px;background:#000;border-radius:8px;display:block}
-.pbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:8px}.pbar select{width:auto}
-.job .row{display:flex;gap:6px;margin-top:5px;flex-wrap:wrap}.job.error{border-color:var(--ac)}
-.mrow{display:flex;justify-content:space-between;align-items:center;gap:8px}
-.empty{color:var(--mu);font-size:12px}
+body{margin:0;background:var(--bg);color:var(--tx);font:14px/1.5 Inter,system-ui,sans-serif}
+.mono,code{font-family:ui-monospace,Consolas,monospace}
+.ic{width:17px;height:17px;flex:none;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.app{min-height:100vh;display:grid;grid-template-columns:210px minmax(0,1fr) 270px;grid-template-rows:auto 1fr auto}
+.top{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:10px 16px;border-bottom:1px solid var(--ln)}
+.logo{display:flex;align-items:center;gap:10px;font:500 20px SS4,Georgia,serif}.logo img{width:30px;height:30px;border-radius:8px;background:#fff;padding:2px}
+.pill{font-size:12px;color:var(--mu);margin:0 auto 0 14px}.pill i{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--gr);margin-right:6px}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+.b{display:inline-flex;align-items:center;justify-content:center;gap:7px;padding:8px 14px;border-radius:10px;background:var(--p);border:1px solid var(--ln);font-weight:500}
+.b:hover{border-color:var(--mu)}.b.r{background:var(--ac);border-color:var(--ac);color:var(--bg);font-weight:600}.b.s{padding:5px 10px;font-size:12.5px;border-radius:8px}
+.top .b{border-color:transparent;background:none;color:var(--mu)}.top .b:hover{color:var(--tx);background:var(--p2)}
+nav{background:var(--p2);border-right:1px solid var(--ln);padding:8px 12px}
+nav h3{display:flex;align-items:center;gap:8px;font-size:12px;font-weight:500;color:var(--mu);margin:16px 10px 4px}nav h3 .ic{width:14px;height:14px}
+nav button{display:flex;align-items:center;gap:9px;width:100%;padding:6px 10px;border:0;background:none;border-radius:8px;text-align:left}
+nav button:hover,nav button.on{background:var(--ln)}nav button.on{font-weight:600}nav small{margin-left:auto;color:var(--mu)}
+main{padding:20px 28px 40px;display:flex;flex-direction:column;gap:16px;min-width:0;width:100%;max-width:880px;justify-self:center}
+aside{border-left:1px solid var(--ln);padding:18px;display:flex;flex-direction:column;gap:10px;min-width:0}
+h4{display:flex;align-items:center;gap:9px;margin:0 0 10px;font:500 18px SS4,Georgia,serif}
+h4#title{font-weight:400;font-size:30px}#title .ic{width:26px;height:26px}
+.card{background:var(--p);border:1px solid var(--ln);border-radius:14px;padding:16px}
+.file{display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap;border:1.5px dashed var(--ln);border-radius:14px;padding:12px 14px}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:4px}.chips span{background:var(--p2);border:1px solid var(--ln);border-radius:6px;padding:2px 8px;font-size:12px;color:var(--mu)}
+label,.gc{display:flex;flex-direction:column;gap:4px;font-size:12.5px;color:var(--mu);min-width:0}.l{font-size:12.5px;color:var(--mu)}
+input,select{font:inherit;background:var(--bg);color:var(--tx);border:1px solid var(--ln);border-radius:8px;padding:7px 9px;min-width:0;width:100%}
+input[type=checkbox]{width:16px;height:16px;accent-color:var(--ac)}
+.gr{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px;margin-top:12px;align-items:end}
+.gr .gc{grid-column:span 2}@media(max-width:480px){.gr .gc{grid-column:1/-1}}
+.ck{flex-direction:row;align-items:center;gap:7px;color:var(--tx)}
+.seg{display:flex;flex-wrap:wrap;background:var(--p2);border-radius:10px;padding:3px;gap:2px}
+.seg button{flex:1;border:0;background:none;border-radius:8px;padding:5px 10px;font-size:12.5px;color:var(--mu);white-space:nowrap}
+.seg button.on{background:var(--p);color:var(--tx);font-weight:600;box-shadow:0 0 0 1px var(--ln)}
+.rng{position:relative;height:64px;border-radius:8px;background:var(--p2);box-shadow:0 0 0 3px var(--red);margin:4px 3px;touch-action:none;user-select:none;overflow:hidden}
+.dim{position:absolute;top:0;bottom:0;background:color-mix(in srgb,var(--bg) 72%,transparent)}.selb{position:absolute;top:0;bottom:0}
+.rng.rm .selb{background:repeating-linear-gradient(45deg,#000a 0 3px,#0005 3px 9px)}
+.h{position:absolute;top:0;bottom:0;width:13px;background:var(--red);border:2px solid #fff;border-radius:5px;cursor:ew-resize;display:grid;place-items:center;color:#fff;font-size:10px;z-index:2}
+.h.a{margin-left:0}.h.b{margin-left:-13px}.ph{position:absolute;top:0;bottom:0;width:2px;background:#fff;box-shadow:0 0 3px #000}
+.rul{display:flex;justify-content:space-between;font-size:11px;color:var(--mu);margin:6px 0 10px;font-variant-numeric:tabular-nums}
+.tcs{display:grid;grid-template-columns:1fr auto 1fr;gap:12px;align-items:end}.tc{font-variant-numeric:tabular-nums}
+.tcs .mid{color:var(--red);text-align:center;padding-bottom:8px;font-weight:600;font-variant-numeric:tabular-nums}
+.nud{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin-top:2px}.nud button{background:var(--p2);border:1px solid var(--ln);border-radius:7px;padding:5px 0;font-size:12px}
+#cutc{container-type:inline-size}
+@container(max-width:520px){.tcs{grid-template-columns:1fr}.tcs .mid{order:3}}
+details{margin-top:14px;border-top:1px solid var(--ln);padding-top:10px}summary{cursor:pointer;font-weight:600;font-size:13px}
+.est{margin-top:10px;padding:9px 12px;border-radius:10px;background:var(--p2);font-size:12.5px}.est b{color:var(--gr)}
+.cmd{border-top:1px solid var(--ln);border-bottom:1px solid var(--ln);padding:12px 0;color:var(--mu);font-size:12.5px;word-break:break-all;display:flex;gap:10px;align-items:start}
+.cmd code{flex:1}.cmd i,.cmd em{font-style:normal;color:var(--tx)}
+#vid{width:100%;max-height:340px;background:#000;border-radius:10px;display:block;object-fit:contain}
+.pbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:10px}.pbar select{width:auto}
+.job{border-bottom:1px solid var(--ln);padding:10px 0;font-size:12.5px;min-width:0}.job .t{display:flex;justify-content:space-between;gap:8px}.job .t>:first-child{min-width:0;overflow-wrap:anywhere}
+.job .row{display:flex;gap:6px;margin-top:5px;flex-wrap:wrap}.job.error{color:var(--red)}.job small{color:var(--mu)}
+.bar{height:4px;background:var(--p2);border-radius:3px;overflow:hidden;margin:6px 0}.bar b{display:block;height:100%;background:var(--gr)}
+.mrow{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}.empty{color:var(--mu);font-size:13px}
+footer{grid-column:1/-1;border-top:1px solid var(--ln);padding:7px 16px;font-size:12px;color:var(--mu);display:flex;gap:18px;flex-wrap:wrap}
+.ov{position:fixed;inset:0;background:#0008;display:grid;place-items:center;padding:16px;z-index:9}
+.dlg{background:var(--bg);border:1px solid var(--ln);border-radius:16px;width:min(760px,100%);height:min(560px,90vh);display:grid;grid-template-columns:190px minmax(0,1fr);overflow:hidden}
+.dlg .tabs{background:var(--p2);border-right:1px solid var(--ln);padding:14px 10px;display:flex;flex-direction:column;gap:3px}
+.dlg .tabs button{display:flex;gap:9px;align-items:center;border:0;background:none;border-radius:8px;padding:8px 10px;text-align:left;white-space:nowrap}
+.dlg .tabs button.on{background:var(--ln);font-weight:600}
+.dlg .bd{display:flex;flex-direction:column;min-height:0}#sbd{flex:1;overflow:auto;padding:20px}
+.dlg .ft{display:flex;gap:8px;justify-content:flex-end;padding:12px 20px;border-top:1px solid var(--ln)}
+.sh{margin:0 0 14px}.sh h4{margin:0;font-size:24px}.sh p{margin:2px 0 0;color:var(--mu)}
+.rw{display:grid;grid-template-columns:minmax(0,1fr) 220px;gap:14px;align-items:center;padding:12px 0;border-bottom:1px solid var(--ln)}.rw small{display:block;color:var(--mu);font-size:12px}
+.upd{border:1px solid var(--ln);border-radius:14px;padding:16px;margin-bottom:12px}.upd p{margin:4px 0 12px;color:var(--mu);overflow-wrap:anywhere}.upd b{font:500 18px SS4,Georgia,serif}
+.pop{width:min(420px,100%);background:var(--bg);border:1px solid var(--ln);border-radius:16px;padding:22px}.pop .mrow{justify-content:flex-end;margin-top:16px}
+@media(max-width:1100px){.app{grid-template-columns:200px minmax(0,1fr)}nav{grid-row:span 2}aside{grid-column:2;border-left:0;border-top:1px solid var(--ln)}}
+@media(max-width:900px){.app{grid-template-columns:minmax(0,1fr);grid-template-rows:none;align-content:start}nav{grid-row:auto;display:flex;overflow-x:auto;gap:4px;border:0;border-bottom:1px solid var(--ln)}nav h3,nav small,.pill{display:none}nav button{width:auto;white-space:nowrap}aside{grid-column:1}.logo{margin-right:auto}main{padding:14px}}
+@media(max-width:620px){.dlg{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);height:92vh}.dlg .tabs{flex-direction:row;overflow-x:auto;border:0}.rw{grid-template-columns:1fr}.rul span:nth-child(even){display:none}}
 </style>
 </head>
 <body>
 <div class="app">
  <div class="top">
-  <span class="logo"><img src="logo.png" alt="ZR Cutter" style="height:32px;width:32px;object-fit:contain;border-radius:7px;background:#fff;padding:2px;box-shadow:0 1px 4px rgba(0,0,0,.18)">ZR <b>CUTTER</b></span>
+  <span class="logo"><img src="logo.png" alt="">ZR Cutter</span>
   <span class="pill mono"><i></i><span id="ff">checking ffmpeg…</span></span>
-  <button class="b s" id="undo" title="Undo (Ctrl+Z)">↶ Undo</button><button class="b s" id="redo" title="Redo (Ctrl+Y)">↷ Redo</button><button class="b s" id="popen">📂 Project</button><button class="b s" id="psave" title="Ctrl+S">💾 Save</button><button class="b s" id="thm">Theme</button><button class="b s" id="setb">⚙ Settings</button>
+  <button class="b s" id="undo" title="Undo (Ctrl+Z)"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5v0a5.5 5.5 0 0 1-5.5 5.5H11"/></svg>Undo</button><button class="b s" id="redo" title="Redo (Ctrl+Y)"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m15 14 5-5-5-5"/><path d="M20 9H9.5A5.5 5.5 0 0 0 4 14.5v0A5.5 5.5 0 0 0 9.5 20H13"/></svg>Redo</button><button class="b s" id="popen"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 14 1.5-2.9A2 2 0 0 1 9.24 10H20a2 2 0 0 1 1.94 2.5l-1.54 6a2 2 0 0 1-1.95 1.5H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h3.9a2 2 0 0 1 1.69.9l.81 1.2a2 2 0 0 0 1.67.9H18a2 2 0 0 1 2 2v2"/></svg>Project</button><button class="b s" id="psave" title="Ctrl+S"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M15.2 3a2 2 0 0 1 1.4.6l3.8 3.8a2 2 0 0 1 .6 1.4V19a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z"/><path d="M17 21v-7a1 1 0 0 0-1-1H8a1 1 0 0 0-1 1v7"/><path d="M7 3v4a1 1 0 0 0 1 1h7"/></svg>Save</button><button class="b s" id="thm">Theme</button><button class="b s" id="setb"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg>Settings</button>
  </div>
  <nav id="nav"></nav>
  <main>
-  <div class="file"><div><b class="mono" id="fn">No file selected</b><div class="chips" id="fc"><span>Open or drop a video / audio file</span></div></div><button class="b" id="open">Open file</button></div>
+  <div class="file"><div><b class="mono" id="fn">No file selected</b><div class="chips" id="fc"><span>Open or drop a video / audio file</span></div></div><button class="b" id="open"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 14 1.5-2.9A2 2 0 0 1 9.24 10H20a2 2 0 0 1 1.94 2.5l-1.54 6a2 2 0 0 1-1.95 1.5H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h3.9a2 2 0 0 1 1.69.9l.81 1.2a2 2 0 0 0 1.67.9H18a2 2 0 0 1 2 2v2"/></svg>Open file</button></div>
   <div class="card" id="pl" hidden>
    <video id="vid" controls preload="metadata"></video>
    <div class="pbar">
     <button class="b s" id="si">Set In (I)</button><button class="b s" id="so">Set Out (O)</button><button class="b s" id="ps">▶ Play selection</button>
-    <button class="b s" id="snap">📸 Save frame</button>
+    <button class="b s" id="snap"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></svg>Save frame</button>
     <label class="ck"><input type="checkbox" id="lp"> Loop</label>
     <select id="rate"><option>0.5x</option><option selected>1x</option><option>1.5x</option><option>2x</option></select>
     <span class="l" id="pm">Space play/pause · , . step frame</span>
@@ -89,28 +106,29 @@ footer{grid-column:1/4;border-top:1px solid var(--ln);padding:6px 14px;font-size
   </div>
   <div class="card"><h4 id="title"></h4><div id="panel"></div></div>
   <div><h4>Live ffmpeg command</h4><div class="cmd mono"><code id="cmd"></code><button class="b s" id="cp">Copy</button></div></div>
-  <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="b r" id="run">Run job</button><button class="b" id="addq">Add to queue</button><button class="b" id="lg">Toggle log</button></div>
+  <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="b r" id="run"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><polygon points="6 3 20 12 6 21 6 3"/></svg>Run job</button><button class="b" id="addq"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M11 12H3"/><path d="M16 6H3"/><path d="M16 18H3"/><path d="M18 9v6"/><path d="M21 12h-6"/></svg>Add to queue</button><button class="b" id="lg"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><polyline points="4 17 10 11 4 5"/><line x1="12" x2="20" y1="19" y2="19"/></svg>Toggle log</button></div>
   <pre class="cmd mono" id="log" hidden style="margin:0;white-space:pre-wrap"></pre>
  </main>
  <aside>
-  <div class="mrow"><h4 style="margin:0">Queue</h4><span><button class="b s" id="startq">Start held</button> <button class="b s" id="clr">Clear done</button></span></div>
+  <div class="mrow"><h4 style="margin:0"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 12H3"/><path d="M16 6H3"/><path d="M12 18H3"/><path d="m16 12 5 3-5 3v-6Z"/></svg>Queue</h4><span><button class="b s" id="startq">Start held</button> <button class="b s" id="clr">Clear done</button></span></div>
   <div id="q"><div class="empty">No jobs yet. Jobs run in the background, so the app never freezes.</div></div>
  </aside>
- <footer class="mono"><span id="stat">Ready</span><span id="outp"></span><span>ZR Cutter v1.8.0</span></footer>
+ <footer class="mono"><span id="stat">Ready</span><span id="outp"></span><span>ZR Cutter v2.0.0</span></footer>
 </div>
-<div class="ov" id="ov" hidden><div class="dlg"><div class="tabs" id="tabs"></div><div class="bd"><div id="sbd" style="display:flex;flex-direction:column;gap:12px"></div><div style="display:flex;gap:8px;justify-content:flex-end"><button class="b" id="cl">Close</button><button class="b r" id="cl2">Save</button></div></div></div></div>
-<div class="ov" id="updOv" hidden><div class="dlg" style="grid-template-columns:1fr;width:min(440px,100%)"><div class="bd"><h3 style="margin:0">🎉 Update Available</h3><div id="updMsg" class="l" style="font-size:13px"></div><div style="display:flex;gap:8px;justify-content:flex-end;margin-top:8px"><button class="b" id="updLater">Later</button><button class="b r" id="updNow">Update Now</button></div></div></div></div>
+<div class="ov" id="ov" hidden><div class="dlg"><div class="tabs" id="tabs"></div><div class="bd"><div id="sbd"></div><div class="ft"><button class="b" id="cl">Close</button><button class="b r" id="cl2">Save</button></div></div></div></div>
+<div class="ov" id="up" hidden><div class="pop" role="dialog" aria-modal="true"><h4 id="uph"></h4><div id="upt"></div><div class="mrow"><button class="b" id="upskip">Skip this version</button><button class="b" id="uplater">Later</button><button class="b r" id="upnow">Update now</button></div></div></div>
 <script>
+const APPV="v2.0.0",I={"cut":"<svg class=\"ic\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><circle cx=\"6\" cy=\"6\" r=\"3\"/><path d=\"M8.12 8.12 12 12\"/><path d=\"M20 4 8.12 15.88\"/><circle cx=\"6\" cy=\"18\" r=\"3\"/><path d=\"M14.8 14.8 20 20\"/></svg>","merge":"<svg class=\"ic\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><rect width=\"8\" height=\"8\" x=\"2\" y=\"2\" rx=\"2\"/><path d=\"M14 2c1.1 0 2 .9 2 2v4c0 1.1-.9 2-2 2\"/><path d=\"M20 2c1.1 0 2 .9 2 2v4c0 1.1-.9 2-2 2\"/><path d=\"M10 18H5c-1.7 0-3-1.3-3-3v-1\"/><polyline points=\"7 21 10 18 7 15\"/><rect width=\"8\" height=\"8\" x=\"14\" y=\"14\" rx=\"2\"/></svg>","convert":"<svg class=\"ic\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"m17 2 4 4-4 4\"/><path d=\"M3 11v-1a4 4 0 0 1 4-4h14\"/><path d=\"m7 22-4-4 4-4\"/><path d=\"M21 13v1a4 4 0 0 1-4 4H3\"/></svg>","compress":"<svg class=\"ic\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"m7.5 4.27 9 5.15\"/><path d=\"M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z\"/><path d=\"m3.3 7 8.7 5 8.7-5\"/><path d=\"M12 22V12\"/></svg>","audio":"<svg class=\"ic\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M2 10v3\"/><path d=\"M6 6v11\"/><path d=\"M10 3v18\"/><path d=\"M14 8v7\"/><path d=\"M18 5v13\"/><path d=\"M22 10v3\"/></svg>","crop":"<svg class=\"ic\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M6 2v14a2 2 0 0 0 2 2h14\"/><path d=\"M18 22V8a2 2 0 0 0-2-2H2\"/></svg>","speed":"<svg class=\"ic\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"m12 14 4-4\"/><path d=\"M3.34 19a10 10 0 1 1 17.32 0\"/></svg>","gif":"<svg class=\"ic\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><rect width=\"18\" height=\"18\" x=\"3\" y=\"3\" rx=\"2\"/><path d=\"M7 3v18\"/><path d=\"M3 7.5h4\"/><path d=\"M3 12h18\"/><path d=\"M3 16.5h4\"/><path d=\"M17 3v18\"/><path d=\"M17 7.5h4\"/><path d=\"M17 16.5h4\"/></svg>","subs":"<svg class=\"ic\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><rect width=\"18\" height=\"14\" x=\"3\" y=\"5\" rx=\"2\" ry=\"2\"/><path d=\"M7 15h4M15 15h2M7 11h2M13 11h4\"/></svg>","batch":"<svg class=\"ic\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"m12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83Z\"/><path d=\"m22 17.65-9.17 4.16a2 2 0 0 1-1.66 0L2 17.65\"/><path d=\"m22 12.65-9.17 4.16a2 2 0 0 1-1.66 0L2 12.65\"/></svg>","split":"<svg class=\"ic\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M16 3h5v5\"/><path d=\"M8 3H3v5\"/><path d=\"M12 22v-8.3a4 4 0 0 0-1.172-2.872L3 3\"/><path d=\"m15 9 6-6\"/></svg>","text":"<svg class=\"ic\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><polyline points=\"4 7 4 4 20 4 20 7\"/><line x1=\"9\" x2=\"15\" y1=\"20\" y2=\"20\"/><line x1=\"12\" x2=\"12\" y1=\"4\" y2=\"20\"/></svg>","color":"<svg class=\"ic\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><circle cx=\"13.5\" cy=\"6.5\" r=\".5\" fill=\"currentColor\"/><circle cx=\"17.5\" cy=\"10.5\" r=\".5\" fill=\"currentColor\"/><circle cx=\"8.5\" cy=\"7.5\" r=\".5\" fill=\"currentColor\"/><circle cx=\"6.5\" cy=\"12.5\" r=\".5\" fill=\"currentColor\"/><path d=\"M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.688 0-.437-.18-.835-.437-1.125-.29-.289-.438-.652-.438-1.125a1.64 1.64 0 0 1 1.668-1.668h1.996c3.051 0 5.555-2.503 5.555-5.554C21.965 6.012 17.461 2 12 2z\"/></svg>","extract":"<svg class=\"ic\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z\"/><path d=\"M14 2v4a2 2 0 0 0 2 2h4\"/><path d=\"M10 9H8\"/><path d=\"M16 13H8\"/><path d=\"M16 17H8\"/></svg>","music":"<svg class=\"ic\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M9 18V5l12-2v13\"/><circle cx=\"6\" cy=\"18\" r=\"3\"/><circle cx=\"18\" cy=\"16\" r=\"3\"/></svg>","Edit":"<svg class=\"ic\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z\"/><path d=\"m15 5 4 4\"/></svg>","Export":"<svg class=\"ic\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4\"/><polyline points=\"17 8 12 3 7 8\"/><line x1=\"12\" x2=\"12\" y1=\"3\" y2=\"15\"/></svg>","Sound and text":"<svg class=\"ic\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><polygon points=\"11 5 6 9 2 9 2 15 6 15 11 19 11 5\"/><path d=\"M15.54 8.46a5 5 0 0 1 0 7.07\"/><path d=\"M19.07 4.93a10 10 0 0 1 0 14.14\"/></svg>","Look":"<svg class=\"ic\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z\"/><circle cx=\"12\" cy=\"12\" r=\"3\"/></svg>","queue":"<svg class=\"ic\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M12 12H3\"/><path d=\"M16 6H3\"/><path d=\"M12 18H3\"/><path d=\"m16 12 5 3-5 3v-6Z\"/></svg>","General":"<svg class=\"ic\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><line x1=\"21\" x2=\"14\" y1=\"4\" y2=\"4\"/><line x1=\"10\" x2=\"3\" y1=\"4\" y2=\"4\"/><line x1=\"21\" x2=\"12\" y1=\"12\" y2=\"12\"/><line x1=\"8\" x2=\"3\" y1=\"12\" y2=\"12\"/><line x1=\"21\" x2=\"16\" y1=\"20\" y2=\"20\"/><line x1=\"12\" x2=\"3\" y1=\"20\" y2=\"20\"/><line x1=\"14\" x2=\"14\" y1=\"2\" y2=\"6\"/><line x1=\"8\" x2=\"8\" y1=\"10\" y2=\"14\"/><line x1=\"16\" x2=\"16\" y1=\"18\" y2=\"22\"/></svg>","Performance":"<svg class=\"ic\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"m12 14 4-4\"/><path d=\"M3.34 19a10 10 0 1 1 17.32 0\"/></svg>","Encode defaults":"<svg class=\"ic\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M20 7h-9\"/><path d=\"M14 17H5\"/><circle cx=\"17\" cy=\"17\" r=\"3\"/><circle cx=\"7\" cy=\"7\" r=\"3\"/></svg>","After finish":"<svg class=\"ic\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9\"/><path d=\"M10.3 21a1.94 1.94 0 0 0 3.4 0\"/></svg>","Updates":"<svg class=\"ic\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8\"/><path d=\"M21 3v5h-5\"/><path d=\"M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16\"/><path d=\"M8 16H3v5\"/></svg>","undo":"<svg class=\"ic\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M9 14 4 9l5-5\"/><path d=\"M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5v0a5.5 5.5 0 0 1-5.5 5.5H11\"/></svg>","redo":"<svg class=\"ic\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"m15 14 5-5-5-5\"/><path d=\"M20 9H9.5A5.5 5.5 0 0 0 4 14.5v0A5.5 5.5 0 0 0 9.5 20H13\"/></svg>","popen":"<svg class=\"ic\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"m6 14 1.5-2.9A2 2 0 0 1 9.24 10H20a2 2 0 0 1 1.94 2.5l-1.54 6a2 2 0 0 1-1.95 1.5H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h3.9a2 2 0 0 1 1.69.9l.81 1.2a2 2 0 0 0 1.67.9H18a2 2 0 0 1 2 2v2\"/></svg>","psave":"<svg class=\"ic\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M15.2 3a2 2 0 0 1 1.4.6l3.8 3.8a2 2 0 0 1 .6 1.4V19a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z\"/><path d=\"M17 21v-7a1 1 0 0 0-1-1H8a1 1 0 0 0-1 1v7\"/><path d=\"M7 3v4a1 1 0 0 0 1 1h7\"/></svg>","setb":"<svg class=\"ic\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z\"/><circle cx=\"12\" cy=\"12\" r=\"3\"/></svg>","open":"<svg class=\"ic\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"m6 14 1.5-2.9A2 2 0 0 1 9.24 10H20a2 2 0 0 1 1.94 2.5l-1.54 6a2 2 0 0 1-1.95 1.5H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h3.9a2 2 0 0 1 1.69.9l.81 1.2a2 2 0 0 0 1.67.9H18a2 2 0 0 1 2 2v2\"/></svg>","run":"<svg class=\"ic\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><polygon points=\"6 3 20 12 6 21 6 3\"/></svg>","addq":"<svg class=\"ic\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M11 12H3\"/><path d=\"M16 6H3\"/><path d=\"M16 18H3\"/><path d=\"M18 9v6\"/><path d=\"M21 12h-6\"/></svg>","lg":"<svg class=\"ic\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><polyline points=\"4 17 10 11 4 5\"/><line x1=\"12\" x2=\"20\" y1=\"19\" y2=\"19\"/></svg>","snap":"<svg class=\"ic\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z\"/><circle cx=\"12\" cy=\"13\" r=\"3\"/></svg>"};
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const TA=window.__TAURI__,invoke=TA&&TA.core&&TA.core.invoke,listen=TA&&TA.event&&TA.event.listen,pick=TA&&TA.dialog&&TA.dialog.open;
 const toSrc=p=>TA&&TA.core&&TA.core.convertFileSrc?TA.core.convertFileSrc(p):p;
-const DEF={out:"",tpl:"{name}_{tool}_{date}",exists:"Auto-rename",theme:"Auto",par:1,low:true,hwaccel:"Auto",crf:20,preset:"medium",beep:true,open:false};
+const DEF={out:"",tpl:"{name}_{tool}_{date}",exists:"Auto-rename",theme:"Auto",par:1,low:true,hwaccel:"Auto",crf:20,preset:"medium",beep:true,open:false,autoUpd:true,skip:""};
 let SET={...DEF};try{SET={...DEF,...JSON.parse(localStorage.getItem("zr")||"{}")}}catch(e){}
 const save=()=>{try{localStorage.setItem("zr",JSON.stringify(SET))}catch(e){}};
-const applyTheme=()=>{document.documentElement.dataset.theme=SET.theme=="Dark"?"dark":SET.theme=="Light"?"light":"";const t=$("#thm");if(t)t.textContent=SET.theme=="Dark"?"🌙 Dark":SET.theme=="Light"?"☀️ Light":"💻 Auto"};
+const applyTheme=()=>{document.documentElement.dataset.theme=SET.theme=="Dark"?"dark":SET.theme=="Light"?"light":"";const t=$("#thm");if(t)t.textContent=SET.theme=="Dark"?"Theme: dark":SET.theme=="Light"?"Theme: light":"Theme: auto"};
 const MEDIA=["mp4","mkv","mov","webm","avi","m4v","ts","mp3","wav","flac","aac","m4a","ogg","opus"];
 const FM={Video:["mp4","mkv","mov","webm","avi"],Audio:["mp3","aac","m4a","wav","flac","opus","ogg"],"GIF / Image":["gif","webp","apng"]};
-const T={cut:["✂️ Cut / Trim","C"],merge:["🔗 Merge","M"],convert:["🔄 Convert","V"],compress:["📦 Compress","K"],audio:["🎵 Extract Audio","A"],crop:["📐 Crop / Resize","R"],speed:["⚡ Speed","S"],gif:["🖼️ GIF Maker","G"],subs:["💬 Subtitles","T"],batch:["📚 Batch","B"],split:["🪓 Multi Cut","P"],text:["🔤 Text / Logo","W"],color:["🎨 Color / Fade","F"],extract:["📝 Extract Subs","E"],meta:["🧹 Strip Metadata","D"]};
+const T={cut:["Cut / Trim","C"],merge:["Merge","M"],convert:["Convert","V"],compress:["Compress","K"],audio:["Extract Audio","A"],crop:["Crop / Resize","R"],speed:["Speed","S"],gif:["GIF Maker","G"],subs:["Subtitles","T"],batch:["Batch","B"],split:["Multi Cut","P"],text:["Text / Logo","W"],color:["Color / Fade","F"],extract:["Extract Subs","E"],music:["Add Music","U"],meta:["Strip Metadata","D"]};
 const NOADV=["merge","batch","speed","split","text","music","color","extract","meta"],RANGE=["cut","audio","gif"];
 let tool="cut",A=0,B=100,cat="Video",SRC="",NAME="",D=768,SZ=1434,FPS=30,HASA=true,HASV=true,MERGE=[],SEG=[],SUBS=[],META={},VALS={},INFO={hw:[]},playSel=false;
 const vid=$("#vid");
@@ -123,14 +141,15 @@ const R=h=>`<div class="gr">${h}</div>`;
 const ft=s=>{s=Math.max(0,s);const h=s/3600|0,m=s%3600/60|0;return[h,m].map(v=>String(v).padStart(2,0)).join(":")+":"+(s%60).toFixed(3).padStart(6,"0")};
 const fm=p=>ft(D*p/100);
 const pm=t=>{const q=t.split(":").map(Number);if(q.some(isNaN))return null;let s=0;q.forEach(v=>s=s*60+v);return Math.min(100,Math.max(0,s/D*100))};
-function rangeUI(){return`<div class="rng" id="rng"><div class="dim" id="d1" style="left:0"></div><div class="dim" id="d2" style="right:0"></div><div class="selb" id="sb"></div><div class="h a" id="ha">‹</div><div class="h b" id="hb">›</div><div class="ph" id="ph"></div></div>
-<div class="rul mono"><span>0:00</span><span>${ft(D*.25).slice(3,8)}</span><span>${ft(D*.5).slice(3,8)}</span><span>${ft(D*.75).slice(3,8)}</span><span>${ft(D).slice(3,8)}</span></div>
+const short=s=>ft(s).slice(0,8).replace(/^00:/,"");
+function rangeUI(){return`<div id="cutc"><div class="rng" id="rng"><div class="dim" id="d1" style="left:0"></div><div class="dim" id="d2" style="right:0"></div><div class="selb" id="sb"></div><div class="h a" id="ha">‹</div><div class="h b" id="hb">›</div><div class="ph" id="ph"></div></div>
+<div class="rul mono"><span>0:00</span><span>${short(D*.25)}</span><span>${short(D*.5)}</span><span>${short(D*.75)}</span><span>${short(D)}</span></div>
 <div class="tcs"><label>In<input class="tc" id="ti">
 <div class="nud"><button data-n="a-1">-1s</button><button data-n="a-${1/FPS}">-1f</button><button data-n="a${1/FPS}">+1f</button><button data-n="a1">+1s</button></div></label>
 <div class="mid mono" id="du"></div>
 <label>Out<input class="tc" id="to">
 <div class="nud"><button data-n="b-1">-1s</button><button data-n="b-${1/FPS}">-1f</button><button data-n="b${1/FPS}">+1f</button><button data-n="b1">+1s</button></div></label></div>
-<div class="l" style="margin-top:6px">Click the bar to seek the player · drag the red handles to set In and Out</div>`}
+<div class="l" style="margin-top:6px">Click the bar to seek the player · drag the red handles to set In and Out</div></div>`}
 function adv(){return`<details><summary>Advanced · filters, audio, metadata</summary>${R(S("rot","Rotate",["None","90° CW","90° CCW","180°"],"None")+S("flip","Flip",["None","Horizontal","Vertical"],"None")+C("dn","Denoise",0)+C("sh","Sharpen",0)+C("di","Deinterlace",0)+C("ln","Normalize loudness",0)+C("nm","Strip metadata",0)+C("hw","GPU encoder (H.264/H.265)",0))}
 <div class="gr"><label style="grid-column:1/-1">Custom ffmpeg args<input data-k="cu" class="mono" placeholder="-movflags +faststart"></label></div></details>
 <div class="l" style="margin-top:10px">Saves to <b>${SET.out||"Videos/ZR-Output"}</b> · change in ⚙ Settings</div>`}
@@ -151,13 +170,15 @@ function xchain(s,d,ha){const t=trLen(s,d),g=[];let v="v0",a="a0",len=d[0];
  return g.join(";")}
 const subExt=()=>SUBS.map((x,i)=>`${i+1} · ${x.lang} · ${x.codec}`);
 const IMGSUB=/pgs|dvd_sub|dvb_sub|xsub/i;
+let CL=[];
+const clipList=()=>CL.map(([a,b],i)=>`<div class="job mrow">Clip ${i+1}: ${fm(a)} to ${fm(b)}<button class="b s" data-rc="${i}">Delete</button></div>`).join("");
 const P={
 extract:()=>SUBS.length?R(S("st","Subtitle track",["All tracks",...subExt()],"All tracks")+S("fmt","Save as",["srt","ass","vtt"],"srt"))+`<div class="l" style="margin-top:6px">Picture-based subtitles (PGS, DVD) cannot be saved as text.</div>`:`<div class="l">${SRC?"This file has no embedded subtitle track. Subtitles burned into the picture cannot be extracted here.":"Open a video to see its subtitle tracks."}</div>`,
 split:()=>rangeUI()+`<button class="b s" id="adds" style="margin-top:8px">+ Add part</button><div class="chips" id="segs" style="flex-direction:column">${segList()}</div>`+R(trUI()+out("Video"))+`<div class="l" style="margin-top:6px">Parts are joined in list order into one video (re-encoded, frame accurate).</div>`,
 text:()=>R(X("tx","Text","","My channel name")+S("tp","Text position",Object.keys(POS),"Bottom")+N("ts","Text size",48)+S("tc","Color",["white","yellow","red","black"],"white")+C("tb","Dark box behind text",1)+br("ff","Font file","Default: Arial","ffb"))+R(br("lg","Logo / watermark image","logo.png","lgb")+S("lp","Logo position",Object.keys(POS),"Top right")+N("lw","Logo width px",160)+out("Video")),
 music:()=>R(br("mf","Music file","song.mp3","mfb")+G("mm","Original audio",["Mix","Replace"],"Mix")+N("mv","Music volume %",25)+N("ov","Original volume %",100)+out("Video"))+`<div class="l" style="margin-top:6px">Video is copied without re-encoding, so this is fast. Short music repeats.</div>`,
 color:()=>R(N("br","Brightness (-100 to 100)",0)+N("co","Contrast (%)",100)+N("sa","Saturation (%)",100)+N("fi","Fade in (sec)",0)+N("fo","Fade out (sec)",0)+out("Video")),
-cut:()=>rangeUI()+R(G("mode","Mode",["Lossless (copy)","Re-encode"],"Lossless (copy)")+out("Video")+C("na","Remove audio",0)),
+cut:()=>rangeUI()+R(G("mode","Mode",["Lossless (copy)","Re-encode"],"Lossless (copy)")+out("Video")+C("na","Remove audio",0))+R(G("km","Selection",["Keep selection","Remove selection"],"Keep selection")+S("part","Split into",["One file","30s parts","60s parts","90s parts"],"One file")+S("fr","Frame",["Original","9:16 vertical"],"Original"))+`<button class="b s" id="addc" style="margin-top:10px">+ Save this range</button><div id="clips">${clipList()}</div>`,
 merge:()=>`<div class="chips" style="flex-direction:column">${MERGE.length?MERGE.map((f,i)=>`<span class="mrow">${i+1} · ${f.split(/[\\/]/).pop()} <b style="cursor:pointer" data-rm="${i}">✕</b></span>`).join(""):'<span>No files yet</span>'}</div><button class="b s" id="addm" style="margin-top:8px">+ Add files</button>`+R(G("mode","Mode",["Lossless concat","Re-encode"],"Lossless concat")+trUI()+out("Video"))+`<div class="l" style="margin-top:6px">Lossless concat needs files with the same codec and size. A transition always re-encodes and fits every clip to the first one.</div>`,
 convert:()=>G("cat","Convert to",Object.keys(FM),cat)+(cat=="Video"?R(out("Video")+S("vc","Video codec",["H.264","H.265","AV1","VP9","ProRes"],"H.264")+N("crf","Quality (CRF)",SET.crf)+S("res","Resolution",["Original","2160p","1080p","720p","480p"],"Original")+S("fps","Frame rate",["Original","120","60","30","24"],"Original")+S("ac","Audio codec",["AAC","Opus","Copy","None"],"AAC")):cat=="Audio"?R(out("Audio")+S("ab","Bitrate",["64k","96k","128k","192k","256k","320k"],"192k")+S("sr","Sample rate",["Original","8000","16000","22050","44100","48000","96000"],"Original")+S("ch","Channels",["Original","Stereo","Mono"],"Original")):R(out("GIF / Image")+N("gf","FPS",15)+N("gw","Width px",480))),
 compress:()=>`<div class="l">Source: <b class="mono">${SRC?NAME+" · "+SZ+" MB":"no file open"}</b> → compress to:</div>`+G("cm","Compress by",["Target size","Quality (CRF)","Platform preset"],"Target size",
@@ -186,12 +207,17 @@ function aud(s,f,af){return`-vn -c:a ${AC[f]}`+(["wav","flac"].includes(f)?"":" 
 function build(o={}){
  const s=st(),cu=(s.cu||"").trim();
  if(/^ffmpeg\s+/i.test(cu))return cu;
- const vf=[],af=[],a=[],I=SRC?`"${SRC}"`:"input.mp4",f=s.fmt||"mp4",O=o.out?`"${o.out}"`:`output.${f}`;
+ const vf=[],af=[],a=[],I=SRC?`"${SRC}"`:"input.mp4",f=s.fmt||"mp4",O=o.out?`"${o.out}"`:tool=="cut"&&s.km!="Remove selection"&&parseInt(s.part)?`output_%02d.${f}`:`output.${f}`;
  const rg=RANGE.includes(tool),dur=Math.max(.1,(B-A)/100*D),ss=rg?`-ss ${fm(A)} `:"",tt=rg?` -t ${dur.toFixed(3)}`:"",hwOn=!!s.hw,acod=f=="webm"?"-c:a libopus":"-c:a aac";
  let x="",cx=false;
  if(s.res&&H[s.res])vf.push(`scale=-2:'min(ih,${H[s.res]})'`);
  if(s.fps&&s.fps!="Original")a.push("-r "+s.fps);
- if(tool=="cut"){const filt=(s.rot&&s.rot!="None")||(s.flip&&s.flip!="None")||s.dn||s.sh||s.di||s.ln;x=`${ss}-i ${I}${tt} `+(s.mode=="Re-encode"||filt?`${enc("H.264",{crf:SET.crf},SET.preset,hwOn,f)} ${acod}`:"-c copy")+(s.na?" -an":"")}
+ if(tool=="cut"){const rm=s.km=="Remove selection",tall=s.fr=="9:16 vertical"&&HASV,n=rm?0:parseInt(s.part)||0;
+  const filt=(s.rot&&s.rot!="None")||(s.flip&&s.flip!="None")||s.dn||s.sh||s.di||s.ln||rm||tall,re=s.mode=="Re-encode"||filt;
+  if(rm){const w=`'not(between(t,${(D*A/100).toFixed(3)},${(D*B/100).toFixed(3)}))'`;if(HASV)vf.push(`select=${w}`,"setpts=N/FRAME_RATE/TB");if(HASA&&!s.na)af.push(`aselect=${w}`,"asetpts=N/SR/TB")}
+  if(tall)vf.push("crop=ih*9/16:ih");
+  x=(rm?`-i ${I}`:`${ss}-i ${I}${tt}`)+" "+(re?`${enc("H.264",{crf:SET.crf},SET.preset,hwOn,f)} ${acod}`:"-c copy")+(s.na?" -an":"");
+  if(n){if(re)a.push(`-force_key_frames "expr:gte(t,n_forced*${n})"`);a.push(`-f segment -segment_time ${n} -reset_timestamps 1`)}}
  else if(["split","text","music","color"].includes(tool)){
   const venc=enc("H.264",{crf:SET.crf},SET.preset,false,f),head=`ffmpeg -i ${I}`,num=(v,d)=>v===""||isNaN(+v)?d:+v;
   if(tool=="split"){const L=SEG.length?SEG:[[A/100*D,B/100*D]];
@@ -252,12 +278,13 @@ function upd(){
  if($("#est")){const cf={"H.264":1,"H.265":.6,"AV1":.5,"VP9":.65}[s.cd],rs={Original:1,"1080p":1,"720p":.45,"480p":.2}[s.res];
   let e=s.cm=="Quality (CRF)"?SZ*.18*cf*rs*Math.pow(2,(23-s.q)/6):s.cm=="Platform preset"?PL[s.pl][0]:+s.mb;e=Math.max(1,Math.round(e));
   $("#est").innerHTML=`Estimated output: <b>~${e} MB</b> from ${SZ} MB · saves <b>${Math.max(0,Math.round(100-e/SZ*100))}%</b>`}
+ if(tool=="cut")paint();
  $("#cmd").innerHTML=build().replace(/^(ffmpeg)/,"<i>$1</i>").replace(/(\s-[a-zA-Z:_]+)/g,"<em>$1</em>")}
 function tick(){const ph=$("#ph");if(ph){ph.style.display=SRC?"":"none";ph.style.left=(vid.currentTime/D*100||0)+"%"}
  if(playSel&&vid.currentTime>=B/100*D){if($("#lp").checked){vid.currentTime=A/100*D}else{vid.pause();playSel=false}}}
 function paint(){if(!$("#rng"))return;const lo=Math.min(A,B),hi=Math.max(A,B);A=lo;B=hi;
  $("#d1").style.width=lo+"%";$("#d2").style.width=(100-hi)+"%";$("#sb").style.cssText=`left:${lo}%;width:${hi-lo}%`;$("#ha").style.left=lo+"%";$("#hb").style.left=hi+"%";
- $("#ti").value=fm(lo);$("#to").value=fm(hi);$("#du").textContent="Length "+ft(D*(hi-lo)/100).slice(0,8);tick()}
+ $("#ti").value=fm(lo);$("#to").value=fm(hi);$("#du").textContent="Length "+ft(D*(hi-lo)/100).slice(0,8);$("#rng").classList.toggle("rm",tool=="cut"&&$('[data-k=km]')?.dataset.v=="Remove selection");tick()}
 let TL={};
 async function timeline(p,d,v,a){try{const r=await invoke("make_timeline",{path:p,duration:d,video:v,audio:a});if(p!==SRC)return;TL=r;showTL()}catch(e){}}
 function showTL(){const r=$("#rng");if(!r)return;r.querySelectorAll("img").forEach(x=>x.remove());
@@ -268,13 +295,17 @@ function bindRange(){if(!$("#rng"))return;showTL();
  $("#rng").addEventListener("pointerdown",e=>{if(!SRC)return;const r=$("#rng").getBoundingClientRect();vid.currentTime=Math.max(0,Math.min(D,(e.clientX-r.left)/r.width*D))});
  $("#ti").onchange=e=>{const p=pm(e.target.value);if(p!=null)A=p;paint();upd()};$("#to").onchange=e=>{const p=pm(e.target.value);if(p!=null)B=p;paint();upd()};
  $$("[data-n]").forEach(b=>b.onclick=()=>{const w=b.dataset.n[0],d=parseFloat(b.dataset.n.slice(1))/D*100;w=="a"?A=Math.max(0,A+d):B=Math.min(100,B+d);paint();upd()});paint()}
-function render(){$("#title").textContent=T[tool][0];$("#panel").innerHTML=P[tool]()+(NOADV.includes(tool)?"":adv());bindRange();restore();upd();$("#outp").textContent="Out: "+(SET.out||"Videos/ZR-Output");$$("#nav button").forEach(b=>b.classList.toggle("on",b.dataset.t==tool))}
-Object.entries(T).forEach(([k,[n,c]])=>{const b=document.createElement("button");b.dataset.t=k;b.innerHTML=n+"<small class='mono'>"+c+"</small>";b.onclick=()=>{tool=k;render()};$("#nav").appendChild(b)});
+function render(){$("#title").innerHTML=(I[tool]||"")+T[tool][0];$("#panel").innerHTML=P[tool]()+(NOADV.includes(tool)?"":adv());bindRange();restore();upd();$("#outp").textContent="Out: "+(SET.out||"Videos/ZR-Output");$$("#nav button").forEach(b=>b.classList.toggle("on",b.dataset.t==tool))}
+const NG={Edit:["cut","split","merge","speed","crop"],Export:["convert","compress","gif","batch"],"Sound and text":["audio","music","subs","extract"],Look:["text","color"]};
+Object.keys(T).forEach(k=>{if(!Object.values(NG).flat().includes(k))NG.Look.push(k)});
+for(const[g,list]of Object.entries(NG)){$("#nav").insertAdjacentHTML("beforeend",`<h3>${I[g]}${g}</h3>`);list.filter(k=>T[k]).forEach(k=>{const b=document.createElement("button");b.dataset.t=k;b.innerHTML=(I[k]||"")+T[k][0]+"<small>"+T[k][1]+"</small>";b.onclick=()=>{tool=k;render()};$("#nav").appendChild(b)})}
 $("#panel").addEventListener("input",upd);$("#panel").addEventListener("change",upd);
 $("#panel").addEventListener("click",async e=>{const t=e.target,b=t.closest(".seg button");
  if(b){const g=b.parentNode;g.dataset.v=b.dataset.v;if(g.dataset.k=="cat"){cat=b.dataset.v;render();return}$$("button",g).forEach(x=>x.classList.toggle("on",x==b));upd();return}
  if(t.dataset.mb){$("[data-k=mb]").value=t.dataset.mb;upd()}
  if(t.dataset.rm!==undefined){MERGE.splice(+t.dataset.rm,1);render()}
+ if(t.id=="addc"){if(!SRC){alert("Open a file first.");return}CL.push([A,B]);$("#clips").innerHTML=clipList()}
+ if(t.dataset.rc!==undefined){CL.splice(+t.dataset.rc,1);$("#clips").innerHTML=clipList()}
  if(t.id=="adds"){if(!SRC){alert("Open a file first.");return}if(B-A>0){SEG.push([D*A/100,D*B/100]);$("#segs").innerHTML=segList();upd()}}
  if(t.dataset.rs!==undefined){SEG.splice(+t.dataset.rs,1);$("#segs").innerHTML=segList();upd()}
  const FP={ffb:["ff",["ttf","otf","ttc"]],lgb:["lg",["png","jpg","jpeg","webp"]],mfb:["mf",["mp3","wav","m4a","aac","flac","ogg","opus"]]}[t.id];
@@ -293,7 +324,7 @@ $("#si").onclick=()=>{if(SRC){A=cur();paint();upd()}};$("#so").onclick=()=>{if(S
 $("#ps").onclick=()=>{if(!SRC)return;vid.currentTime=A/100*D;playSel=true;vid.play()};
 vid.addEventListener("pause",()=>{if(vid.currentTime<B/100*D-.05)playSel=false});
 async function openFile(p){
- SRC=p;NAME=p.split(/[\\/]/).pop();$("#fn").textContent=NAME;A=0;B=100;SEG=[];SUBS=[];HASV=false;TL={};delete VALS.compress;delete VALS.extract;HIST=[];HI=-1;delete vid.dataset.proxy;
+ SRC=p;NAME=p.split(/[\\/]/).pop();$("#fn").textContent=NAME;A=0;B=100;SEG=[];CL=[];SUBS=[];HASV=false;TL={};delete VALS.compress;delete VALS.extract;HIST=[];HI=-1;delete vid.dataset.proxy;
  try{const j=JSON.parse(await invoke("probe_file",{path:p})),vs=j.streams.find(x=>x.codec_type=="video"),as=j.streams.find(x=>x.codec_type=="audio");
   D=parseFloat(j.format.duration)||D;SZ=Math.max(1,Math.round(j.format.size/1048576));HASA=!!as;HASV=!!vs;SUBS=j.streams.filter(x=>x.codec_type=="subtitle").map(x=>({codec:x.codec_name||"unknown",lang:String((x.tags&&x.tags.language)||"und").replace(/[^\w-]/g,"")}));timeline(p,D,HASV,HASA);
   if(vs&&vs.r_frame_rate){const[n,d]=vs.r_frame_rate.split("/").map(Number);FPS=d?n/d:30;FPS=Math.round(FPS*100)/100||30}
@@ -356,10 +387,13 @@ async function enqueue(held){
     if(!v){alert("Transitions need video files.");return}
     const[n,d]=(v.r_frame_rate||"30/1").split("/").map(Number);
     META[p]={d:parseFloat(j.format.duration),a:j.streams.some(x=>x.codec_type=="audio"),w:v.width,h:v.height,fps:Math.round(n/d*100)/100||30}}}
-   const f=s.fmt||"mp4",o=await mk(fill(tool=="merge"?"merged":stemName(),T[tool][0].toLowerCase().replace(/\W+/g,"-")),f);
+   const keepA=A,keepB=B;
+   try{for(const[ra,rb]of(tool=="cut"&&CL.length?CL:[[A,B]])){A=ra;B=rb;
+   const f=s.fmt||"mp4",stem=fill(tool=="merge"?"merged":stemName(),T[tool][0].toLowerCase().replace(/\W+/g,"-")),parts=tool=="cut"&&s.km!="Remove selection"&&parseInt(s.part),o=parts?(await invoke("make_output",{dir:SET.out,stem:`${stem}-${Date.now()}`,ext:f,overwrite:true})).replace(/\.(\w+)$/,"_%02d.$1"):await mk(stem,f);
    const list=tool=="merge"?await invoke("write_concat_list",{files:MERGE}):null,cmd=build({out:o,list});
-   const dur=tool=="merge"?(TR[s.tr]?total(s,MERGE.map(p=>META[p].d)):0):tool=="split"&&SEG.length?total(s,SEG.map(([a,b])=>b-a)):tool=="split"?D*(B-A)/100:tool=="speed"?D/parseFloat(s.sp):RANGE.includes(tool)?D*(B-A)/100:D;
-   add({name:tool=="merge"?"merged":NAME,tool:T[tool][0],args:tok(cmd).slice(1),dur,out:o,cmd},held)}
+   const dur=tool=="merge"?(TR[s.tr]?total(s,MERGE.map(p=>META[p].d)):0):tool=="split"&&SEG.length?total(s,SEG.map(([a,b])=>b-a)):tool=="split"?D*(B-A)/100:tool=="speed"?D/parseFloat(s.sp):tool=="cut"&&s.km=="Remove selection"?D*(1-(B-A)/100):RANGE.includes(tool)?D*(B-A)/100:D;
+   add({name:tool=="merge"?"merged":NAME,tool:T[tool][0],args:tok(cmd).slice(1),dur,out:o,cmd},held)
+   }}finally{A=keepA;B=keepB}}
   draw();if(!held)pump()}
  catch(e){alert("Could not start: "+e)}}
 $("#snap").onclick=async()=>{if(!invoke||!SRC||!HASV)return;try{const t=vid.currentTime,o=await mk(fill(stemName(),"frame"),"png");
@@ -369,8 +403,8 @@ $("#startq").onclick=()=>{jobs.forEach(j=>{if(j.status=="held")j.status="queued"
 $("#clr").onclick=()=>{jobs=jobs.filter(j=>["running","queued","held"].includes(j.status));draw()};
 $("#lg").onclick=()=>$("#log").hidden=!$("#log").hidden;
 $("#cp").onclick=()=>navigator.clipboard&&navigator.clipboard.writeText($("#cmd").innerText);
-$("#thm").onclick=()=>{const dark=getComputedStyle(document.documentElement).getPropertyValue("--bg").trim()=="#0e1013";SET.theme=dark?"Light":"Dark";save();applyTheme()};
-addEventListener("keydown",e=>{const t=e.target;if(["INPUT","SELECT","TEXTAREA"].includes(t.tagName)||e.ctrlKey||e.metaKey||e.altKey||!$("#ov").hidden)return;const k=e.key.toLowerCase();
+$("#thm").onclick=()=>{const t=document.documentElement.dataset.theme,dark=t?t=="dark":matchMedia("(prefers-color-scheme:dark)").matches;SET.theme=dark?"Light":"Dark";save();applyTheme()};
+addEventListener("keydown",e=>{const t=e.target;if(["INPUT","SELECT","TEXTAREA"].includes(t.tagName)||e.ctrlKey||e.metaKey||e.altKey||!$("#ov").hidden||!$("#up").hidden)return;const k=e.key.toLowerCase();
  const tk=Object.keys(T).find(x=>T[x][1].toLowerCase()==k);if(tk){tool=tk;render();return}
  if(!SRC)return;
  if(k==" "){e.preventDefault();vid.paused?vid.play():vid.pause()}
@@ -380,10 +414,10 @@ addEventListener("keydown",e=>{const t=e.target;if(["INPUT","SELECT","TEXTAREA"]
 function restore(){const v=VALS[tool];if(!v)return;$$("#panel [data-k]").forEach(e=>{const k=e.dataset.k;if(!(k in v)||k=="cat")return;
  if(e.classList.contains("seg")){e.dataset.v=v[k];$$("button",e).forEach(b=>b.classList.toggle("on",b.dataset.v==v[k]))}else if(e.type=="checkbox")e.checked=v[k];else e.value=v[k]})}
 let HIST=[],HI=-1;
-const state=()=>({tool,cat,A,B,SEG,MERGE,VALS});
+const state=()=>({tool,cat,A,B,SEG,CL,MERGE,VALS});
 const key=x=>JSON.stringify({...x,tool:0});
 function commit(){const n=JSON.parse(JSON.stringify(state()));if(HI>=0&&key(HIST[HI])==key(n))return;HIST=HIST.slice(0,HI+1);HIST.push(n);if(HIST.length>100)HIST.shift();HI=HIST.length-1}
-function load(x){const n=JSON.parse(JSON.stringify(x));({tool,cat,A,B,SEG,MERGE,VALS}=n);render()}
+function load(x){const n=JSON.parse(JSON.stringify(x));({tool,cat,A,B,SEG,CL=[],MERGE,VALS}=n);render()}
 function step(d){commit();const n=HI+d;if(n<0||n>=HIST.length)return;HI=n;load(HIST[HI])}
 const keep=()=>{VALS[tool]=st()};
 ["input","change"].forEach(ev=>$("#panel").addEventListener(ev,keep));
@@ -397,18 +431,19 @@ async function saveProj(){if(!invoke)return alert("Desktop app required.");try{c
  await invoke("save_project",{path:p,data:JSON.stringify({app:"zr-cutter",src:SRC,...state()},null,1)});$("#stat").textContent="Project saved"}catch(e){alert("Could not save: "+e)}}
 async function openProj(){if(!invoke)return alert("Desktop app required.");try{const p=await pick({filters:PF});if(!p)return;const x=JSON.parse(await invoke("load_project",{path:p}));
  if(x.app!="zr-cutter"||!T[x.tool])throw"Not a ZR Cutter project";
- if(x.src)await openFile(x.src);load({tool:x.tool,cat:x.cat,A:x.A,B:x.B,SEG:x.SEG||[],MERGE:x.MERGE||[],VALS:x.VALS||{}});HIST=[];HI=-1;commit()}catch(e){alert("Could not open project: "+e)}}
+ if(x.src)await openFile(x.src);load({tool:x.tool,cat:x.cat,A:x.A,B:x.B,SEG:x.SEG||[],CL:x.CL||[],MERGE:x.MERGE||[],VALS:x.VALS||{}});HIST=[];HI=-1;commit()}catch(e){alert("Could not open project: "+e)}}
 $("#psave").onclick=saveProj;$("#popen").onclick=openProj;
 /* settings */
 const TB={General:[["Output folder","out","dir"],["File name template","tpl","text","Use {name}, {tool}, {date}"],["If file exists","exists",["Auto-rename","Overwrite"]],["Theme","theme",["Auto","Dark","Light"]]],
 Performance:[["Parallel jobs","par",["1","2","3"]],["Low CPU priority","low","chk","Keeps the PC smooth while encoding"],["Hardware acceleration","hwaccel",["Auto","NVENC","QSV","AMF","CPU only"],"Used when GPU encoder is ticked in Advanced"]],
 "Encode defaults":[["Default CRF","crf","num","Lower = better quality, bigger file"],["Default speed preset","preset",["ultrafast","fast","medium","slow","veryslow"]]],
 "After finish":[["Play a sound","beep","chk","When all jobs are done"],["Open output folder","open","chk","After the last job succeeds"]],
-Updates:[["Update FFmpeg","upd2","btn","Windows only, uses winget"],["ZR Cutter Software","updApp","btn","Check & download latest from GitHub (v1.8.0)"]]};
+Updates:[["Check for updates on start","autoUpd","chk","Show a popup when a new ZR Cutter version is out"]]};
+const TD={General:"Where files are saved and how the app looks",Performance:"How hard your PC works","Encode defaults":"Starting quality for new jobs","After finish":"What happens when jobs are done",Updates:"Keep ZR Cutter and FFmpeg current"};
 let tb="General";
 function collect(){$$("[data-s]").forEach(e=>{const k=e.dataset.s,d=DEF[k];SET[k]=e.type=="checkbox"?e.checked:typeof d=="number"?Number(e.value):e.value})}
-function stab(){$("#tabs").innerHTML=Object.keys(TB).map(k=>`<button class="${k==tb?"on":""}" data-t="${k}">${k}</button>`).join("");
- $("#sbd").innerHTML=TB[tb].map(([l,k,t,d])=>{let c;
+function stab(){$("#tabs").innerHTML=Object.keys(TB).map(k=>`<button class="${k==tb?"on":""}" data-t="${k}">${I[k]}${k}</button>`).join("");
+ $("#sbd").innerHTML=`<div class="sh"><h4>${tb}</h4><p>${TD[tb]}</p></div>`+(tb=="Updates"?updUI():"")+TB[tb].map(([l,k,t,d])=>{let c;
   if(Array.isArray(t)){c=`<select data-s="${k}">${t.map(x=>`<option${String(SET[k])==x?" selected":""}>${x}</option>`).join("")}</select>`}
   else if(t=="chk")c=`<input type="checkbox" data-s="${k}"${SET[k]?" checked":""}>`;
   else if(t=="num")c=`<input type="number" data-s="${k}" value="${SET[k]}">`;
@@ -418,26 +453,32 @@ function stab(){$("#tabs").innerHTML=Object.keys(TB).map(k=>`<button class="${k=
   return`<div class="rw"><div>${l}${d?`<small>${d}</small>`:""}</div>${c}</div>`}).join("");
  $$("#tabs button").forEach(b=>b.onclick=()=>{collect();tb=b.dataset.t;stab()});
  $$("[data-br]").forEach(b=>b.onclick=async()=>{const p=pick&&await pick({directory:true});if(p)$(`[data-s=${b.dataset.br}]`).value=p});
- const u=$("#upd2");if(u)u.onclick=updFF;const ua=$("#updApp");if(ua)ua.onclick=updApp}
+ const u=$("#upd2");if(u)u.onclick=updFF;const ua=$("#updApp");if(ua)ua.onclick=()=>updApp(false)}
 $("#setb").onclick=()=>{stab();$("#ov").hidden=false};$("#cl").onclick=()=>$("#ov").hidden=true;
 $("#cl2").onclick=()=>{collect();save();applyTheme();$("#ov").hidden=true;render()};
-async function initFF(){if(!invoke){$("#ff").textContent="preview mode (not in desktop app)";return}
- try{const i=await invoke("check_ffmpeg");INFO.hw=i.hw_accel||[];$("#ff").textContent=i.installed?`${i.version.split(" ").slice(0,3).join(" ")} · GPU: ${INFO.hw.join(" / ")||"none found"}`:"ffmpeg not found. Install: winget install Gyan.FFmpeg"}catch(e){$("#ff").textContent="ffmpeg check failed"}}
-async function updFF(){if(!invoke)return alert("Desktop app required.");$("#ff").textContent="Updating ffmpeg…";try{const r=await invoke("update_ffmpeg");alert(r.success?"FFmpeg updated.":"Update failed:\n"+r.output.slice(-400))}catch(e){alert(e)}initFF()}
+let FFV="Checking…",APPS="",NEW=null;
+const busy=()=>jobs.some(j=>["running","queued"].includes(j.status));
+const updUI=()=>`<div class="upd"><b>ZR Cutter ${APPV}</b><p id="apps">${APPS||"Downloads the latest release from GitHub."}</p><button class="b r" id="updApp">Check for app update</button></div><div class="upd"><b>FFmpeg</b><p id="ffs">${FFV}</p><button class="b" id="upd2">Update FFmpeg</button> <span class="l">Windows only, uses winget</span></div>`;
+const say=(id,t)=>{const e=$("#"+id);if(e)e.textContent=t};
+const appMsg=t=>{APPS=t;say("apps",t)},ffMsg=t=>{FFV=t;say("ffs",t);$("#ff").textContent=t};
+async function initFF(){if(!invoke){ffMsg("preview mode (not in desktop app)");return}
+ try{const i=await invoke("check_ffmpeg");INFO.hw=i.hw_accel||[];ffMsg(i.installed?`${i.version.split(" ").slice(0,3).join(" ")} · GPU: ${INFO.hw.join(" / ")||"none found"}`:"ffmpeg not found. Install: winget install Gyan.FFmpeg")}catch(e){ffMsg("ffmpeg check failed")}}
+async function updFF(){if(!invoke)return alert("Desktop app required.");if(busy())return alert("Wait for running jobs to finish first.");const b=$("#upd2");if(b)b.disabled=true;ffMsg("Updating ffmpeg…");
+ try{const r=await invoke("update_ffmpeg");if(r.success){await initFF();ffMsg(FFV+" · Up to date. Restart the app if the version looks old.")}else ffMsg("Update failed: "+r.output.slice(-300))}catch(e){ffMsg("Update failed: "+e)}if($("#upd2"))$("#upd2").disabled=false}
 function isNewer(a,b){const pa=a.replace(/^v/,"").split(".").map(Number),pb=b.replace(/^v/,"").split(".").map(Number);for(let i=0;i<3;i++){if((pa[i]||0)>(pb[i]||0))return true;if((pa[i]||0)<(pb[i]||0))return false}return false}
-function showUpdModal(latest,exeUrl,htmlUrl){
- $("#updMsg").innerHTML=`A new version <b>${latest}</b> is available (Current: <b>v1.8.0</b>).<br>Click <b>Update Now</b> to download and install automatically.`;
- $("#updOv").hidden=false;
- $("#updLater").onclick=()=>$("#updOv").hidden=true;
- $("#updNow").onclick=async()=>{
-  $("#updNow").disabled=true;$("#updNow").textContent="Downloading...";
-  if(exeUrl){$("#stat").textContent=`Downloading ${latest}...`;const ir=await invoke("install_app_update",{url:exeUrl});if(!ir.success)alert("Download failed: "+ir.output)}
-  else{window.open(htmlUrl,"_blank")}
-  $("#updOv").hidden=true;$("#updNow").disabled=false;$("#updNow").textContent="Update Now";
- };
-}
-async function updApp(silent=false){const b=$("#updApp");if(b&&!silent)b.textContent="Checking...";try{if(invoke){const r=await invoke("check_app_update");if(r.success&&r.output.includes("|")){const[latest,exeUrl,htmlUrl]=r.output.split("|");if(!isNewer(latest,"v1.8.0")){if(!silent)alert("You are on the latest version (v1.8.0).")}else{showUpdModal(latest,exeUrl,htmlUrl)}}else if(!silent){alert("Could not check GitHub releases.")}}else if(!silent){alert("Desktop app required.")}}catch(e){if(!silent)alert("Network error: "+e)}if(b&&!silent)b.textContent="ZR Cutter Software"}
-setTimeout(()=>updApp(true),1500);
+function showUpd(){$("#uph").textContent="Update available";$("#upt").textContent=`ZR Cutter ${NEW.v} is ready. You have ${APPV}.`;$("#upnow").disabled=false;$("#up").hidden=false}
+async function updApp(silent=false){if(!invoke){if(!silent)appMsg("Desktop app required.");return}
+ if(!silent)appMsg("Checking…");
+ try{const r=await invoke("check_app_update");if(!r.success||!r.output.includes("|"))throw"Could not check GitHub releases.";
+  const[v,url]=r.output.split("|");if(!isNewer(v,APPV)){appMsg("You are on the latest version.");return}
+  NEW={v,url};appMsg(v+" is available.");if(!silent||SET.skip!=v)showUpd()}catch(e){appMsg("Update check failed. Check your internet connection.")}}
+$("#uplater").onclick=()=>$("#up").hidden=true;
+$("#upskip").onclick=()=>{SET.skip=NEW.v;save();$("#up").hidden=true;appMsg(NEW.v+" skipped. Check for app update to install it later.")};
+$("#upnow").onclick=async()=>{if(busy()){$("#upt").textContent="Jobs are still running. Update after they finish.";return}
+ if(!NEW.url){$("#upt").textContent="This release has no Windows installer yet. Download it from the GitHub releases page.";return}
+ $("#upnow").disabled=true;$("#upt").textContent="Downloading "+NEW.v+"… the app will close and the installer will open.";
+ try{const r=await invoke("install_app_update",{url:NEW.url});if(!r.success)throw r.output}catch(e){$("#upt").textContent="Download failed: "+String(e).slice(-200);$("#upnow").disabled=false}};
+if(SET.autoUpd)setTimeout(()=>updApp(true),1500);
 applyTheme();render();commit();draw();initFF();
 </script>
 </body>

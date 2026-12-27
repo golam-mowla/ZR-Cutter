@@ -2,6 +2,12 @@
 
 A fast, lightweight desktop GUI for **ffmpeg** (Tauri + Rust). Cut, merge, convert, compress, extract audio, crop, speed, GIF, subtitles and batch jobs, with a live ffmpeg command bar.
 
+## What is new in v1.8
+- New minimal design with light and dark themes, icons and a responsive layout.
+- Cut: remove selection, split into 30/60/90 s parts, 9:16 crop, saved ranges.
+- Redesigned Settings with an Updates page for the app and FFmpeg.
+- Update popup on start: update now, skip this version, or later.
+
 ## What is new in v1.3
 - **Extract Subs:** save embedded subtitle tracks as SRT, ASS or VTT.
 - **Transitions** in Merge and Multi Cut.
@@ -42,8 +48,8 @@ npm run tauri build
 
 ## Publish a release on GitHub
 ```
-git tag v1.3.0
-git push origin v1.3.0
+git tag v1.8.0
+git push origin v1.8.0
 ```
 The workflow in `.github/workflows/release.yml` builds the Windows installer and attaches it to a GitHub Release automatically.
 
