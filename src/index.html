@@ -96,9 +96,10 @@ footer{grid-column:1/4;border-top:1px solid var(--ln);padding:6px 14px;font-size
   <div class="mrow"><h4 style="margin:0">Queue</h4><span><button class="b s" id="startq">Start held</button> <button class="b s" id="clr">Clear done</button></span></div>
   <div id="q"><div class="empty">No jobs yet. Jobs run in the background, so the app never freezes.</div></div>
  </aside>
- <footer class="mono"><span id="stat">Ready</span><span id="outp"></span><span>ZR Cutter v1.7.0</span></footer>
+ <footer class="mono"><span id="stat">Ready</span><span id="outp"></span><span>ZR Cutter v1.8.0</span></footer>
 </div>
 <div class="ov" id="ov" hidden><div class="dlg"><div class="tabs" id="tabs"></div><div class="bd"><div id="sbd" style="display:flex;flex-direction:column;gap:12px"></div><div style="display:flex;gap:8px;justify-content:flex-end"><button class="b" id="cl">Close</button><button class="b r" id="cl2">Save</button></div></div></div></div>
+<div class="ov" id="updOv" hidden><div class="dlg" style="grid-template-columns:1fr;width:min(440px,100%)"><div class="bd"><h3 style="margin:0">🎉 Update Available</h3><div id="updMsg" class="l" style="font-size:13px"></div><div style="display:flex;gap:8px;justify-content:flex-end;margin-top:8px"><button class="b" id="updLater">Later</button><button class="b r" id="updNow">Update Now</button></div></div></div></div>
 <script>
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const TA=window.__TAURI__,invoke=TA&&TA.core&&TA.core.invoke,listen=TA&&TA.event&&TA.event.listen,pick=TA&&TA.dialog&&TA.dialog.open;
@@ -109,8 +110,8 @@ const save=()=>{try{localStorage.setItem("zr",JSON.stringify(SET))}catch(e){}};
 const applyTheme=()=>{document.documentElement.dataset.theme=SET.theme=="Dark"?"dark":SET.theme=="Light"?"light":"";const t=$("#thm");if(t)t.textContent=SET.theme=="Dark"?"🌙 Dark":SET.theme=="Light"?"☀️ Light":"💻 Auto"};
 const MEDIA=["mp4","mkv","mov","webm","avi","m4v","ts","mp3","wav","flac","aac","m4a","ogg","opus"];
 const FM={Video:["mp4","mkv","mov","webm","avi"],Audio:["mp3","aac","m4a","wav","flac","opus","ogg"],"GIF / Image":["gif","webp","apng"]};
-const T={cut:["✂️ Cut / Trim","C"],merge:["🔗 Merge","M"],convert:["🔄 Convert","V"],compress:["📦 Compress","K"],audio:["🎵 Extract Audio","A"],crop:["📐 Crop / Resize","R"],speed:["⚡ Speed","S"],gif:["🖼️ GIF Maker","G"],subs:["💬 Subtitles","T"],batch:["📚 Batch","B"],split:["🪓 Multi Cut","P"],text:["🔤 Text / Logo","W"],color:["🎨 Color / Fade","F"],extract:["📝 Extract Subs","E"]};
-const NOADV=["merge","batch","speed","split","text","music","color","extract"],RANGE=["cut","audio","gif"];
+const T={cut:["✂️ Cut / Trim","C"],merge:["🔗 Merge","M"],convert:["🔄 Convert","V"],compress:["📦 Compress","K"],audio:["🎵 Extract Audio","A"],crop:["📐 Crop / Resize","R"],speed:["⚡ Speed","S"],gif:["🖼️ GIF Maker","G"],subs:["💬 Subtitles","T"],batch:["📚 Batch","B"],split:["🪓 Multi Cut","P"],text:["🔤 Text / Logo","W"],color:["🎨 Color / Fade","F"],extract:["📝 Extract Subs","E"],meta:["🧹 Strip Metadata","D"]};
+const NOADV=["merge","batch","speed","split","text","music","color","extract","meta"],RANGE=["cut","audio","gif"];
 let tool="cut",A=0,B=100,cat="Video",SRC="",NAME="",D=768,SZ=1434,FPS=30,HASA=true,HASV=true,MERGE=[],SEG=[],SUBS=[],META={},VALS={},INFO={hw:[]},playSel=false;
 const vid=$("#vid");
 const S=(k,l,o,v)=>`<label>${l}<select data-k="${k}">${o.map(x=>`<option${x==v?" selected":""}>${x}</option>`).join("")}</select></label>`;
@@ -213,6 +214,7 @@ function build(o={}){
   if(fo){const at=Math.max(0,D-fo).toFixed(3);v2.push(`fade=t=out:st=${at}:d=${fo}`);a2.push(`afade=t=out:st=${at}:d=${fo}`)}
   return`${head}${v2.length?` -vf "${v2.join(",")}"`:""}${HASA&&a2.length?` -af "${a2.join(",")}"`:""} ${venc} ${HASA&&a2.length?acod:"-c:a copy"} ${O}`}
  else if(tool=="extract"){const i=Math.max(0,subExt().indexOf(s.st));return`ffmpeg -i ${I} -map 0:s:${i} ${O}`}
+ else if(tool=="meta"){const ext=SRC?SRC.split(".").pop():"mp4";const isImg=/^(jpg|jpeg|png|webp|bmp|tiff?)$/i.test(ext);const mOut=o.out?`"${o.out}"`:`output_clean.${ext}`;return`ffmpeg -i ${I} -map_metadata -1 ${isImg?"":"-c copy "}${mOut}`}
  else if(tool=="merge"&&TR[s.tr]&&MERGE.length>1){
   const m=MERGE.map(x=>META[x]||{d:5,a:true,w:1920,h:1080,fps:30}),d=m.map(x=>x.d),W=m[0].w-m[0].w%2,H0=m[0].h-m[0].h%2,fr=m[0].fps,ha=m.some(x=>x.a);
   const g=m.map((x,i)=>`[${i}:v:0]scale=${W}:${H0}:force_original_aspect_ratio=decrease,pad=${W}:${H0}:(ow-iw)/2:(oh-ih)/2,setsar=1,fps=${fr},format=yuv420p,settb=AVTB[v${i}]`+(ha?";"+(x.a?`[${i}:a:0]aresample=48000,aformat=channel_layouts=stereo,apad,atrim=duration=${x.d.toFixed(3)}[a${i}]`:`anullsrc=r=48000:cl=stereo,atrim=duration=${x.d.toFixed(3)}[a${i}]`):"")).join(";");
@@ -402,7 +404,7 @@ const TB={General:[["Output folder","out","dir"],["File name template","tpl","te
 Performance:[["Parallel jobs","par",["1","2","3"]],["Low CPU priority","low","chk","Keeps the PC smooth while encoding"],["Hardware acceleration","hwaccel",["Auto","NVENC","QSV","AMF","CPU only"],"Used when GPU encoder is ticked in Advanced"]],
 "Encode defaults":[["Default CRF","crf","num","Lower = better quality, bigger file"],["Default speed preset","preset",["ultrafast","fast","medium","slow","veryslow"]]],
 "After finish":[["Play a sound","beep","chk","When all jobs are done"],["Open output folder","open","chk","After the last job succeeds"]],
-Updates:[["Update FFmpeg","upd2","btn","Windows only, uses winget"],["ZR Cutter Software","updApp","btn","Check & download latest from GitHub (v1.7.0)"]]};
+Updates:[["Update FFmpeg","upd2","btn","Windows only, uses winget"],["ZR Cutter Software","updApp","btn","Check & download latest from GitHub (v1.8.0)"]]};
 let tb="General";
 function collect(){$$("[data-s]").forEach(e=>{const k=e.dataset.s,d=DEF[k];SET[k]=e.type=="checkbox"?e.checked:typeof d=="number"?Number(e.value):e.value})}
 function stab(){$("#tabs").innerHTML=Object.keys(TB).map(k=>`<button class="${k==tb?"on":""}" data-t="${k}">${k}</button>`).join("");
@@ -423,7 +425,18 @@ async function initFF(){if(!invoke){$("#ff").textContent="preview mode (not in d
  try{const i=await invoke("check_ffmpeg");INFO.hw=i.hw_accel||[];$("#ff").textContent=i.installed?`${i.version.split(" ").slice(0,3).join(" ")} · GPU: ${INFO.hw.join(" / ")||"none found"}`:"ffmpeg not found. Install: winget install Gyan.FFmpeg"}catch(e){$("#ff").textContent="ffmpeg check failed"}}
 async function updFF(){if(!invoke)return alert("Desktop app required.");$("#ff").textContent="Updating ffmpeg…";try{const r=await invoke("update_ffmpeg");alert(r.success?"FFmpeg updated.":"Update failed:\n"+r.output.slice(-400))}catch(e){alert(e)}initFF()}
 function isNewer(a,b){const pa=a.replace(/^v/,"").split(".").map(Number),pb=b.replace(/^v/,"").split(".").map(Number);for(let i=0;i<3;i++){if((pa[i]||0)>(pb[i]||0))return true;if((pa[i]||0)<(pb[i]||0))return false}return false}
-async function updApp(silent=false){const b=$("#updApp");if(b&&!silent)b.textContent="Checking...";try{if(invoke){const r=await invoke("check_app_update");if(r.success&&r.output.includes("|")){const[latest,exeUrl,htmlUrl]=r.output.split("|");if(!isNewer(latest,"v1.7.0")){if(!silent)alert("You are on the latest version (v1.7.0).")}else{if(confirm(`New update ${latest} is available! Do you want to download and install it now?`)){if(exeUrl){$("#stat").textContent=`Downloading ${latest}...`;const ir=await invoke("install_app_update",{url:exeUrl});if(!ir.success)alert("Download failed: "+ir.output)}else{window.open(htmlUrl,"_blank")}}}}else if(!silent){alert("Could not check GitHub releases.")}}else if(!silent){alert("Desktop app required.")}}catch(e){if(!silent)alert("Network error: "+e)}if(b&&!silent)b.textContent="ZR Cutter Software"}
+function showUpdModal(latest,exeUrl,htmlUrl){
+ $("#updMsg").innerHTML=`A new version <b>${latest}</b> is available (Current: <b>v1.8.0</b>).<br>Click <b>Update Now</b> to download and install automatically.`;
+ $("#updOv").hidden=false;
+ $("#updLater").onclick=()=>$("#updOv").hidden=true;
+ $("#updNow").onclick=async()=>{
+  $("#updNow").disabled=true;$("#updNow").textContent="Downloading...";
+  if(exeUrl){$("#stat").textContent=`Downloading ${latest}...`;const ir=await invoke("install_app_update",{url:exeUrl});if(!ir.success)alert("Download failed: "+ir.output)}
+  else{window.open(htmlUrl,"_blank")}
+  $("#updOv").hidden=true;$("#updNow").disabled=false;$("#updNow").textContent="Update Now";
+ };
+}
+async function updApp(silent=false){const b=$("#updApp");if(b&&!silent)b.textContent="Checking...";try{if(invoke){const r=await invoke("check_app_update");if(r.success&&r.output.includes("|")){const[latest,exeUrl,htmlUrl]=r.output.split("|");if(!isNewer(latest,"v1.8.0")){if(!silent)alert("You are on the latest version (v1.8.0).")}else{showUpdModal(latest,exeUrl,htmlUrl)}}else if(!silent){alert("Could not check GitHub releases.")}}else if(!silent){alert("Desktop app required.")}}catch(e){if(!silent)alert("Network error: "+e)}if(b&&!silent)b.textContent="ZR Cutter Software"}
 setTimeout(()=>updApp(true),1500);
 applyTheme();render();commit();draw();initFF();
 </script>
