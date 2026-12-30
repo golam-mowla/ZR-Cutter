@@ -500,6 +500,14 @@ fn save_project(path: String, data: String) -> Result<(), String> {
 }
 
 #[tauri::command]
+fn save_subtitle(path: String, data: String) -> Result<(), String> {
+    if !path.to_lowercase().ends_with(".srt") {
+        return Err("Subtitle files must end with .srt".into());
+    }
+    std::fs::write(path, data).map_err(|e| e.to_string())
+}
+
+#[tauri::command]
 fn load_project(path: String) -> Result<String, String> {
     if !is_project(&path) {
         return Err("Not a .zrproj file".into());
@@ -525,6 +533,7 @@ pub fn run() {
             make_timeline,
             save_project,
             load_project,
+            save_subtitle,
             update_ffmpeg,
             check_app_update,
             install_app_update

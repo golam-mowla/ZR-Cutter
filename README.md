@@ -2,6 +2,12 @@
 
 A fast, lightweight desktop GUI for **ffmpeg** (Tauri + Rust). Cut, merge, convert, compress, extract audio, crop, speed, GIF, subtitles and batch jobs, with a live ffmpeg command bar.
 
+## What is new in v2.1
+- **Seek step:** frame, second or minute steps with the arrow keys (Shift for 10x).
+- **J / L** shuttle, **[ ]** jump to In and Out, and markers.
+- **Typed time:** Hour, Min, Sec and Frame boxes with Mark In / Mark Out.
+- **Subtitle editor:** load SRT or VTT, edit with live preview, and save as SRT.
+
 ## What is new in v1.8
 - New minimal design with light and dark themes, icons and a responsive layout.
 - Cut: remove selection, split into 30/60/90 s parts, 9:16 crop, saved ranges.
